@@ -1,0 +1,8 @@
+model,architecture,checkpoint,task_adaptation,context_limit,fine_tuning_required,checkpoint_status,loads,parameter_count
+BART,Encoder-decoder,facebook/bart-large-cnn,Appropriate for SDS; no claimed MDS fine-tuning,1024,True,blocked,False,
+PEGASUS,Encoder-decoder,google/pegasus-xsum,XSum checkpoint; NewsSumm adaptation not verified,1024,True,blocked,False,
+T5,Text-to-text,google/flan-t5-base,Instruction checkpoint; summarization adaptation required,512,True,blocked,False,
+LED,Long-context encoder-decoder,allenai/led-base-16384,Long-context adaptation required,16384,True,blocked,False,
+PRIMERA,Sparse MDS Transformer,allenai/PRIMERA-multinews,MDS checkpoint; verify MDS benchmark compatibility,4096,True,blocked,False,
+BigBird-Pegasus,Sparse encoder-decoder,google/bigbird-pegasus-large-arxiv,ArXiv checkpoint; domain adaptation required,4096,True,blocked,False,
+MARL-MDS,A1 packing + A2 aggregation + A3 generation,No trained checkpoint,No RL/SFT checkpoint exists,1024,True,blocked,False,

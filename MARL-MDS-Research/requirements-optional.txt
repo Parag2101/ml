@@ -1,0 +1,6 @@
+# Optional pretrained inference stack (hardware-specific; install PyTorch appropriate for your platform).
+torch>=2.2
+transformers>=4.40
+sentence-transformers>=3.0
+bert-score>=0.3.13
+PyYAML>=6.0

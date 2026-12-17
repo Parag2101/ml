@@ -1,0 +1,7 @@
+﻿field,missing_count,total_records,missing_percent
+newspaper_name,5,348766,0.0014
+published_date,4,348766,0.0011
+headline,2,348766,0.0006
+article_text,17,348766,0.0049
+human_summary,6,348766,0.0017
+news_category,5,348766,0.0014

@@ -1,0 +1,4 @@
+2026-12-08 10:02:33,238 INFO marl_mds A1 example=05364ce21ee62c682e1c037f candidates=8 selected=8 tokens=204/768
+2026-12-08 10:02:33,256 INFO marl_mds A2 example=05364ce21ee62c682e1c037f documents=1 evidence=8 conflict_candidates=0
+2026-12-08 10:03:19,382 INFO marl_mds A3 example=05364ce21ee62c682e1c037f mode=pretrained_abstractive summary_words=38 fallback=None
+2026-12-08 10:03:19,389 INFO marl_mds Completed example=05364ce21ee62c682e1c037f docs=1 evidence=8 mode=pretrained_abstractive elapsed=46.149s

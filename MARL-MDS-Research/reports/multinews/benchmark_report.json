@@ -1,0 +1,171 @@
+{
+  "status": "blocked",
+  "benchmark_executed": false,
+  "results_measured": false,
+  "gate": {
+    "status": "eligible",
+    "dataset": "Hugging Face alexfabbri/multi_news",
+    "test_examples": 5594,
+    "documents_per_example": 2.767786914551305,
+    "wrong_split_rows": 0,
+    "missing_reference_rows": 0,
+    "mds_evaluation_valid": true,
+    "reason": "Strict group-disjoint verified-MDS split passed structural validation.",
+    "test_used_for_model_selection": false
+  },
+  "newsumm_characteristics": {
+    "test_examples": 5594,
+    "average_documents": 2.767786914551305,
+    "average_source_length_words": 1825.282981766178,
+    "average_reference_length_words": 225.87236324633537,
+    "mds_or_sds": "MDS"
+  },
+  "contamination": {
+    "train_test_overlap": 0,
+    "validation_test_overlap": 0,
+    "train_validation_overlap": 0,
+    "contamination_detected": false,
+    "sample_train_test_overlaps": []
+  },
+  "supported_datasets": [
+    {
+      "dataset": "Hugging Face alexfabbri/multi_news",
+      "status": "eligible",
+      "reason": "Strict group-disjoint verified-MDS split passed structural validation."
+    },
+    {
+      "dataset": "CNN/DailyMail",
+      "status": "not_accessed",
+      "reason": "No official split or license evidence in this workspace."
+    },
+    {
+      "dataset": "Newsroom",
+      "status": "not_accessed",
+      "reason": "No official split or license evidence in this workspace."
+    },
+    {
+      "dataset": "Multi-News",
+      "status": "not_accessed",
+      "reason": "No dataset or verified local split in this workspace."
+    }
+  ],
+  "runtime": {
+    "python": "3.12.10",
+    "torch_installed": true,
+    "transformers_installed": true,
+    "nvidia_smi": null,
+    "cuda_version": null,
+    "gpu_model": null
+  },
+  "model_status": [
+    {
+      "model": "BART",
+      "checkpoint": "facebook/bart-large-cnn",
+      "status": "blocked",
+      "loads": false,
+      "parameter_count": null,
+      "reason": "Optional Torch/Transformers runtime is available, but no verified local checkpoint exists and this runner does not download or fabricate baseline loads."
+    },
+    {
+      "model": "PEGASUS",
+      "checkpoint": "google/pegasus-xsum",
+      "status": "blocked",
+      "loads": false,
+      "parameter_count": null,
+      "reason": "Optional Torch/Transformers runtime is available, but no verified local checkpoint exists and this runner does not download or fabricate baseline loads."
+    },
+    {
+      "model": "T5",
+      "checkpoint": "google/flan-t5-base",
+      "status": "blocked",
+      "loads": false,
+      "parameter_count": null,
+      "reason": "Optional Torch/Transformers runtime is available, but no verified local checkpoint exists and this runner does not download or fabricate baseline loads."
+    },
+    {
+      "model": "LED",
+      "checkpoint": "allenai/led-base-16384",
+      "status": "blocked",
+      "loads": false,
+      "parameter_count": null,
+      "reason": "Optional Torch/Transformers runtime is available, but no verified local checkpoint exists and this runner does not download or fabricate baseline loads."
+    },
+    {
+      "model": "PRIMERA",
+      "checkpoint": "allenai/PRIMERA-multinews",
+      "status": "blocked",
+      "loads": false,
+      "parameter_count": null,
+      "reason": "Optional Torch/Transformers runtime is available, but no verified local checkpoint exists and this runner does not download or fabricate baseline loads."
+    },
+    {
+      "model": "BigBird-Pegasus",
+      "checkpoint": "google/bigbird-pegasus-large-arxiv",
+      "status": "blocked",
+      "loads": false,
+      "parameter_count": null,
+      "reason": "Optional Torch/Transformers runtime is available, but no verified local checkpoint exists and this runner does not download or fabricate baseline loads."
+    },
+    {
+      "model": "MARL-MDS",
+      "checkpoint": "No trained checkpoint",
+      "status": "blocked",
+      "loads": false,
+      "parameter_count": null,
+      "reason": "Agent 3 completed no training and saved no model checkpoint."
+    }
+  ],
+  "ablation_status": [
+    {
+      "configuration": "Complete MARL-MDS",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Without Hamilton Packing",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Without Cross-Document Aggregation",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Without Faithful Generator",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Without RL",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Without factuality reward",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Without coverage reward",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Without redundancy penalty",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Without KL regularization",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    },
+    {
+      "configuration": "Independent rather than cooperative agents",
+      "status": "blocked",
+      "reason": "No trained MARL-MDS checkpoint or measured reward components."
+    }
+  ],
+  "training_and_evaluation_warning": "No aggregate or sample result was invented. Structural MDS eligibility does not replace the missing trained checkpoints and measured baseline results."
+}

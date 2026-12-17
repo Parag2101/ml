@@ -1,0 +1,21 @@
+{
+  "audit_date": "2026-12-08",
+  "source_files_inventoried": 95,
+  "test_modules": 10,
+  "modules": [
+    {"name": "schema_and_orchestration", "status": "operational_for_inference", "evidence": "integration tests and one-row CLI run"},
+    {"name": "A1_hamilton_packing", "status": "implemented_deterministic_baseline", "evidence": "budget/provenance tests; hashing/greedy default"},
+    {"name": "A1_pretrained_encoder", "status": "implemented_not_verified", "evidence": "optional adapter only"},
+    {"name": "A2_cross_document", "status": "heuristic_implemented", "evidence": "synthetic attention/conflict/date tests"},
+    {"name": "A3_generator", "status": "inference_operational", "evidence": "offline BART pilot, 1 single-document example"},
+    {"name": "rewards", "status": "partially_implemented_not_training_integrated", "evidence": "helpers; factuality scorer injected; no MDS run"},
+    {"name": "generic_RL_updates", "status": "synthetic_update_verified", "evidence": "synthetic PPO actor weight change"},
+    {"name": "MARL_training_pipeline", "status": "not_end_to_end", "evidence": "external factory required; 0 eligible MDS rows"},
+    {"name": "SFT", "status": "implemented_but_not_run", "evidence": "data gate blocks"},
+    {"name": "dataset_gate", "status": "operational_and_blocking_invalid_MDS_data", "evidence": "fresh full split scans"},
+    {"name": "baseline_evaluation", "status": "blocked", "evidence": "no benchmark predictions/checkpoints and invalid MDS test split"},
+    {"name": "ablation_runner", "status": "blocked_report_only", "evidence": "no component switch/retraining"},
+    {"name": "publication_builder", "status": "artifact_generation_partially_verified", "evidence": "tests included in suite; no empirical results"}
+  ],
+  "overall": "FUNCTIONALLY OPERATIONAL PROTOTYPE for single-document inference; not validated MDS/RL research."
+}

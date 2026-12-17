@@ -1,0 +1,11 @@
+model: facebook/bart-large-cnn
+train: data/multinews/train.jsonl
+validation: data/multinews/validation.jsonl
+output_dir: outputs/training/sft
+mode: mds
+epochs: 3
+batch_size: 2
+max_input_tokens: 1024
+max_target_tokens: 160
+generation_eval_limit: 256
+compute_bertscore: false

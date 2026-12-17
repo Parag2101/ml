@@ -1,0 +1,33 @@
+# 02 - Module implementation audit
+
+Scope: source inventory covers 95 Python files. The reviewed implementation path includes the three agents, orchestration/schema, rewards, core RL update code, SFT/MARL entry points, data gate, evaluation gate and tests. Peripheral plotting/statistics/publication helper modules were inventoried but not each independently validated; see "not verified" statuses.
+
+| Module | Expected role | Observed implementation | Test / evidence | Status and remaining work |
+|---|---|---|---|---|
+| Input schema / coordination | Validate JSONL examples and route A1 -> A2 -> A3 | Required IDs, non-empty documents, unique IDs; sequential `MARLOrchestrator.run` | Unit and integration tests passed; end-to-end run processed one train row | Implemented for inference; no multi-agent training coordination |
+| A1 sentence packing | Select salient evidence under a context limit | Regex sentence splitting; signed feature hashing by default; heuristic centrality/lead/fact score; semantic-threshold duplicate removal; deterministic greedy score-per-token policy | `test_agent_a1.py` passed; token count 204/768 for the audit pilot | Operational deterministic baseline; not a trained policy, not BERT semantics, token counts are regex approximations |
+| A1 optional encoder | Provide pretrained semantic features | MiniLM adapter exists and is selected only by explicit config | No pretrained encoder benchmark run | Present, not verified on this dataset |
+| A2 attention / fusion | Align evidence across documents | Similarity attention masked to other document IDs; one-document input uses identity; fused values retain provenance | `test_agent_a2.py` passed on synthetic pairs | Heuristic feature operation, no learned aggregation agent or PD-RoPE |
+| A2 entities / facts / time | Surface entities, numbers and dates | Regex surface extraction, limited date formats, date sort, candidate numeric disagreement | Synthetic tests cover conflicting values/date labels | Heuristics only; no coreference, NLI, semantic contradiction resolution |
+| A3 generator | Generate summary from A2 evidence | Evidence context passed to Hugging Face seq2seq adapter; BART loaded in audit run; explicit extractive fallback only on missing runtime | Offline CPU run completed 1 row; `pretrained_abstractive`; 46.149 s | Inference works locally; no fine-tuning, reward feedback, trained RL policy, or factuality guarantee |
+| A3 attribution | Link claims to input evidence | Lexical Jaccard-style overlap threshold; reports unmatched claims | Synthetic test passed | Candidate traceability only, not factual support verification |
+| Reward interfaces (`agents/reward_interface.py`) | Produce optimization rewards | ROUGE-L, lexical evidence coverage, repeated-token fraction, length penalty; reference ROUGE/BERTScore optional; factuality requires injected scorer | Unit tests; inference orchestrator logs diagnostic components | Not passed to `CombinedReward` or bound to trainable end-to-end agents |
+| Reward package (`src/rewards`) | Compose training objective | Component wrappers and `CombinedReward` with explicit required-channel checks | Static review; no reward-backed training run | Several heuristics are implemented; factuality/semantic scorers and stable scale calibration are unavailable |
+| RL policies / environments | Learn agent-specific actions | Generic feed-forward discrete actor-critic; A1 select/reject/stop and A2 align/preserve environments; A3 token environment | Synthetic PPO update changed actor-head parameters; no data-driven run | Building blocks only; no connected training factory or trained agents |
+| RL algorithms | PPO, REINFORCE, actor-critic | Update helpers, GAE/returns, clipping, entropy, value loss, gradient clipping; categorical reference KL | Synthetic PPO test; no repository test covers actual RL policy optimization | Code can update a synthetic actor; sequence PPO reference penalty has sign/estimator concern (report 03) |
+| SFT | Fine-tune seq2seq checkpoint | Data gate precedes model load; trainer has dynamic padding, validation loss/ROUGE, checkpoint save | MDS scan rejects all examples before training | Implemented as a generic trainer; no trained checkpoint; no resume/load path demonstrated |
+| MARL training CLI | Train coordinated agents | Requires external `--agent-factory`; after data gate, invokes generic `MultiAgentTrainer` | Code inspection; no factory/episode run | Not an out-of-box A1/A2/A3 training executable |
+| Dataset / split tooling | Export and gate NewsSumm | Article-summary rows exported as single-document fallback; MDS gate insists on >=2 docs, cluster ID and verified flag | Fresh full train/validation scan, test gate | Correctly blocks invalid MDS data; split overlap remains a concern |
+| Evaluation | Compare proposed model and baselines | Test gate and blocked-report writer; model specs list six baselines plus proposed system | Existing gate reports and code; no prediction benchmark | No baseline model inference or scores; runner has stale hard-coded runtime wording |
+| Ablation | Controlled component removals | Script emits blocked statuses; no component toggles or retraining executed | `run_ablation.py` and checked-in blocked report | Not an implemented empirical ablation suite |
+| Metrics/statistics | Score and compare systems | ROUGE, lexical proxies, optional BERTScore, bootstrap/effect/significance helpers | Inventory and existing tests; no model predictions | Helpers exist, but no measured system scores; several names are proxies, not factuality metrics |
+| Publication builder | Build manuscript artifacts | Markdown-to-LaTeX/DOCX/table generation; checked-in manuscript and figures | Publication tests passed in suite | Artifact generation partially functional; no empirical results and no final audit PDF toolchain |
+| Utility/checkpoint/logging | Configuration, logs, state | YAML config, logging, generic checkpoint and training metrics helpers | Unit/integration suite | No project agent checkpoint to load or resume |
+
+### A1 measurable pilot
+
+For the one-row CLI run: 8 candidate sentences, 8 selected, 204 approximate tokens out of 768; A1 elapsed 0.00292 s. This was not a fourfold compression experiment: the source example's uncompressed token count was not separately measured with a model tokenizer, and the budget is an approximation.
+
+### A2 multi-document edge cases
+
+Synthetic tests cover other-document attention, identity attention for same-document evidence, same-entity numeric disagreement, temporal-change labeling, unrelated-number filtering and source provenance. These establish narrow heuristic behavior only, not semantic aggregation quality.

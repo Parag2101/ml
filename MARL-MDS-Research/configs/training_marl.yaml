@@ -1,0 +1,8 @@
+algorithm: ppo
+episodes: 1000
+device: auto
+gamma: 0.99
+gae_lambda: 0.95
+local_reward_weight: 0.5
+checkpoint_every_episodes: 25
+resume: false

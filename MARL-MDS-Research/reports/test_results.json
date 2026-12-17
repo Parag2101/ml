@@ -1,0 +1,87 @@
+{
+  "audit_date": "2026-12-08",
+  "commands": [
+    {
+      "command": "python -m pytest -q",
+      "cwd": "MARL-MDS-Research",
+      "result": "initial_run_before_fixes",
+      "passed": 52,
+      "failed": 1,
+      "duration_seconds": 125.14,
+      "failure": "tests/test_agent_a3.py::test_extractive_fallback_generates_evidence_only_text",
+      "failure_cause": "The test implicitly expected the pretrained backend to be unavailable; cached BART was available."
+    },
+    {
+      "command": "python -m pytest tests/test_agent_a3.py tests/test_ppo.py tests/test_training_pipeline.py -q",
+      "result": "passed",
+      "passed": 14,
+      "failed": 0,
+      "duration_seconds": 7.31
+    },
+    {
+      "command": "python -m pytest -q",
+      "cwd": "MARL-MDS-Research",
+      "result": "passed",
+      "passed": 55,
+      "failed": 0,
+      "duration_seconds": 68.43
+    },
+    {
+      "command": "python src/run_marl_mds.py --input data/splits/train.jsonl --output reports/evidence/pilot/generations.jsonl --log reports/evidence/pilot/pipeline.log --manifest reports/evidence/pilot/run_manifest.json --limit 1",
+      "offline": true,
+      "processed": 1,
+      "failed_examples": 0,
+      "generation_mode": "pretrained_abstractive",
+      "model": "facebook/bart-large-cnn",
+      "device": "CPU",
+      "a1_seconds": 0.0029193,
+      "a2_seconds": 0.015933,
+      "a3_seconds": 46.1279297,
+      "total_seconds": 46.149113,
+      "rl_trained": false,
+      "document_count": 1
+    },
+    {
+      "test": "synthetic PPO actor update",
+      "result": "passed",
+      "dataset_backed": false,
+      "actor_head_l1_change": 0.1599998921,
+      "actor_loss": 0.1505631208,
+      "gradient_norm": 1.2817505598
+    },
+    {
+      "test": "synthetic MultiAgentTrainer checkpoint and resume",
+      "result": "passed",
+      "dataset_backed": false,
+      "episodes_before_resume": 2,
+      "checkpoint_created_in_temporary_directory": true,
+      "checkpoint_bytes": 24454,
+      "resumed_episode": 3,
+      "global_step_after_resume": 6,
+      "temporary_checkpoint_removed_after_test": true
+    },
+    {
+      "test": "synthetic NewsSumm MDS data gate",
+      "result": "blocked_as_expected",
+      "train_rows": 279549,
+      "train_eligible": 0,
+      "validation_rows": 34664,
+      "validation_eligible": 0,
+      "test_rows": 34553,
+      "test_documents_per_example": 1.0,
+      "test_rows_missing_reference": 1
+    }
+  ],
+  "follow_up_fixes": [
+    "Corrected token-level PPO KL sampled penalty to current_logp - reference_logp.",
+    "Made extractive fallback test independent of optional pretrained model availability.",
+    "Configured Pylance extraPaths to MARL-MDS-Research/src; import scan reports no unresolved project imports."
+  ],
+  "not_run": [
+    "MDS training",
+    "six-baseline benchmark",
+    "ablation experiments",
+    "statistical significance",
+    "human evaluation"
+  ]
+}

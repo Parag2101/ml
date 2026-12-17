@@ -1,0 +1,11 @@
+encoder:
+  type: shared_with_agent_a1
+attention_temperature: 1.0
+entity_alignment:
+  strategy: normalized_surface_form
+contradiction_detection:
+  type: low_confidence_numeric_candidate_heuristic
+  auto_resolve: false
+pd_rope:
+  implemented: false
+  reason: No verified formulation or ablation evidence is provided in this project.

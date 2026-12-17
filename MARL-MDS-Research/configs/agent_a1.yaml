@@ -1,0 +1,8 @@
+token_budget: 768
+encoder:
+  type: hashing
+  pretrained_model: sentence-transformers/all-MiniLM-L6-v2
+source_diversity_bonus: 0.12
+redundancy_threshold: 0.92
+token_count:
+  mode: regex_whitespace_approximation

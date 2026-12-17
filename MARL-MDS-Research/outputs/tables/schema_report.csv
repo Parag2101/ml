@@ -1,0 +1,7 @@
+﻿field,observed_type,description,missing_count,unique_values
+newspaper_name,string,Newspaper/source name,5,3721
+published_date,date/string,Publication date,4,
+headline,string,Article headline,2,
+article_text,string,Article body,17,
+human_summary,string,Reference summary,6,
+news_category,string,News category,5,5074

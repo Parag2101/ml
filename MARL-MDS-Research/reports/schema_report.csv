@@ -1,0 +1,7 @@
+field,type,missing_count
+newspaper_name,string,5
+published_date,date,4
+headline,string,2
+article_text,string,17
+human_summary,string,6
+news_category,string,5

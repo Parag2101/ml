@@ -1,0 +1,10 @@
+{
+  "train_test_overlap": 0,
+  "validation_test_overlap": 0,
+  "train_validation_overlap": 0,
+  "train_test_cluster_overlap": 0,
+  "validation_test_cluster_overlap": 0,
+  "train_validation_cluster_overlap": 0,
+  "contamination_detected": false,
+  "sample_train_test_overlaps": []
+}

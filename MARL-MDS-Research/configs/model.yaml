@@ -1,0 +1,19 @@
+seed: 13
+model:
+  generator_model: facebook/bart-large-cnn
+  sentence_encoder:
+    type: hashing
+    dimensions: 384
+agent_a1:
+  token_budget: 768
+  source_diversity_bonus: 0.12
+  redundancy_threshold: 0.92
+agent_a2:
+  attention_temperature: 1.0
+agent_a3:
+  max_input_tokens: 1024
+  max_output_tokens: 160
+  min_output_tokens: 30
+  num_beams: 4
+  do_sample: false
+  allow_extractive_fallback: true

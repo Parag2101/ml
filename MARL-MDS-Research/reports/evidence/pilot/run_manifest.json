@@ -1,0 +1,67 @@
+{
+  "configuration": {
+    "config_path": "configs\\model.yaml",
+    "effective_config": {
+      "seed": 13,
+      "model": {
+        "generator_model": "facebook/bart-large-cnn",
+        "sentence_encoder": {
+          "type": "hashing",
+          "dimensions": 384
+        }
+      },
+      "agent_a1": {
+        "token_budget": 768,
+        "encoder": {
+          "type": "hashing",
+          "pretrained_model": "sentence-transformers/all-MiniLM-L6-v2"
+        },
+        "source_diversity_bonus": 0.12,
+        "redundancy_threshold": 0.92,
+        "token_count": {
+          "mode": "regex_whitespace_approximation"
+        }
+      },
+      "agent_a2": {
+        "encoder": {
+          "type": "shared_with_agent_a1"
+        },
+        "attention_temperature": 1.0,
+        "entity_alignment": {
+          "strategy": "normalized_surface_form"
+        },
+        "contradiction_detection": {
+          "type": "low_confidence_numeric_candidate_heuristic",
+          "auto_resolve": false
+        },
+        "pd_rope": {
+          "implemented": false,
+          "reason": "No verified formulation or ablation evidence is provided in this project."
+        }
+      },
+      "agent_a3": {
+        "model_name": "facebook/bart-large-cnn",
+        "max_input_tokens": 1024,
+        "max_output_tokens": 160,
+        "min_output_tokens": 30,
+        "num_beams": 4,
+        "do_sample": false,
+        "allow_extractive_fallback": true,
+        "device": "auto",
+        "mixed_precision": true,
+        "gradient_checkpointing": false
+      }
+    },
+    "generation_config_path": "reports\\evidence\\pilot\\generation_config.json",
+    "limit": 1
+  },
+  "diagnostics": {
+    "examples": 1,
+    "generation_modes": [
+      "pretrained_abstractive"
+    ],
+    "rl_trained": false,
+    "mds_gold_clusters_available": false
+  },
+  "rl_trained": false
+}

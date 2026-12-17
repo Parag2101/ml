@@ -1,0 +1,33 @@
+{
+  "status": "blocked",
+  "experiment_executed": false,
+  "seed": 13,
+  "python": "3.12.10",
+  "runtime": {
+    "python": "3.12.10",
+    "torch_installed": true,
+    "transformers_installed": true,
+    "nvidia_smi": null,
+    "cuda_version": null,
+    "gpu_model": null
+  },
+  "dataset": {
+    "source": "Zenodo 17670865",
+    "version": "1.0.0",
+    "license": "CC BY 4.0",
+    "sha256": "372F934101BD2DCB27AF2918709404D47817BFCC97EC07EF4A300F37430F47BA"
+  },
+  "test_set": {
+    "path": "data/splits/test.jsonl",
+    "held_out": true,
+    "contamination_check_required": true
+  },
+  "generation": {
+    "decoding": "greedy or not applicable",
+    "max_input_tokens": 1024,
+    "max_output_tokens": 160,
+    "batch_size": "not run"
+  },
+  "checkpoints": "No verified local or loadable training/evaluation checkpoints.",
+  "open_problem": "No verified local/loadable checkpoints; GPU unavailable; external datasets and factuality evaluators are unavailable."
+}

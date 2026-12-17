@@ -1,0 +1,9 @@
+{
+  "audit_date": "2026-12-08",
+  "method": "evaluation.contamination.contamination over the train, validation, and test JSONL splits",
+  "train_test_overlap": 13,
+  "validation_test_overlap": 2,
+  "train_validation_overlap": 8,
+  "contamination_detected": true,
+  "interpretation": "Counts are intersecting normalized ID/text-hash keys, not necessarily unique example pairs."
+}

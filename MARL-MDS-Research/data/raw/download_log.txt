@@ -1,0 +1,9 @@
+2026-11-28 11:31:29,421 INFO Zenodo requires 372450330 bytes; free disk space is 147889295360 bytes
+2026-11-28 11:31:32,667 INFO Already verified; skipping NewsSumm Dataset.xlsx
+2026-11-28 11:31:32,685 INFO All 1 Zenodo files downloaded and verified.
+2026-11-28 12:38:08,147 INFO Zenodo requires 372450330 bytes; free disk space is 149840113664 bytes
+2026-11-28 12:38:09,218 INFO Already verified; skipping NewsSumm Dataset.xlsx
+2026-11-28 12:38:09,220 INFO All 1 Zenodo files downloaded and verified.
+2026-12-12 10:47:22,716 INFO Zenodo requires 372450330 bytes; free disk space is 137332490240 bytes
+2026-12-12 10:47:23,989 INFO Already verified; skipping NewsSumm Dataset.xlsx
+2026-12-12 10:47:23,992 INFO All 1 Zenodo files downloaded and verified.

@@ -1,0 +1,8 @@
+Model,ROUGE-1,ROUGE-2,ROUGE-L,BERTScore_F1,Factuality,Status,Reason
+PEGASUS,,,,,BLOCKED,No valid MDS test clusters or verified run
+BART,,,,,BLOCKED,Single-row SDS pilot only; no benchmark
+T5,,,,,BLOCKED,No valid MDS test clusters or verified run
+PRIMERA,,,,,BLOCKED,No valid MDS test clusters or verified run
+LED,,,,,BLOCKED,No valid MDS test clusters or verified run
+BigBird-Pegasus,,,,,BLOCKED,No valid MDS test clusters or verified run
+Proposed MARL-MDS,,,,,BLOCKED,No trained checkpoint and no valid MDS test clusters

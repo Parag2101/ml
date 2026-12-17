@@ -1,0 +1,35 @@
+{
+  "schema": "multi-document event-cluster article-summary",
+  "source": "Hugging Face alexfabbri/multi_news",
+  "license": "Non-commercial research and educational use only",
+  "cluster_id": "sha256(sorted normalized document hashes)[:24]",
+  "cluster_ground_truth": true,
+  "strict_group_disjoint": true,
+  "seed": 13,
+  "deduplication": {
+    "exact_document_text": true,
+    "exact_cluster_documents": true,
+    "near_document_shingles": {
+      "size": 5,
+      "jaccard_threshold": 0.9
+    }
+  },
+  "counts": {
+    "source_rows": 55579,
+    "unique_clusters": 51919,
+    "train": 41417,
+    "validation": 5240,
+    "test": 5262,
+    "removed_short_clusters": 228,
+    "removed_exact_duplicate_documents": 1063,
+    "removed_near_duplicate_documents": 118,
+    "removed_exact_duplicate_clusters": 24,
+    "removed_cross_cluster_duplicate_documents": 10195,
+    "removed_cross_cluster_short_clusters": 3408
+  },
+  "splits": {
+    "train": "data\\multinews\\train.jsonl",
+    "validation": "data\\multinews\\validation.jsonl",
+    "test": "data\\multinews\\test.jsonl"
+  }
+}

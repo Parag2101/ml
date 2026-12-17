@@ -1,0 +1,24 @@
+number,title,status,source
+1,Dataset characteristics,measured,reports/benchmark_report.json
+2,Dataset preprocessing and split statistics,measured,reports/data_audit.md
+3,Existing summarization approaches,literature_only,docs/evaluation.md
+4,Six baseline architectures,configuration_only,outputs/tables/model_configurations.csv
+5,Proposed MARL-MDS architecture specifications,implemented,docs/architecture.md
+6,Agent-specific specifications,implemented,docs/mathematical_formulation.md
+7,Model hyperparameters,configured_not_trained,configs/training_marl.yaml
+8,RL configuration,implemented_not_executed,src/reinforcement_learning/ppo.py
+9,Reward weights,implemented_not_measured,src/rewards/combined_reward.py
+10,Training configuration,blocked,reports/training_gate.md
+11,Main ROUGE comparison,blocked,reports/benchmark_report.json
+12,Semantic comparison,blocked,reports/benchmark_report.json
+13,Factual consistency,blocked,reports/benchmark_report.json
+14,Content coverage,blocked,reports/benchmark_report.json
+15,Coherence and redundancy,blocked,reports/benchmark_report.json
+16,Computational efficiency,blocked,reports/reproducibility_report.json
+17,Dataset-wise comparison,blocked,reports/benchmark_report.json
+18,Ablation study,blocked,reports/ablation_report.json
+19,Statistical significance,blocked,reports/statistical_analysis.md
+20,Human evaluation,pending,src/evaluation/human_evaluation/annotation_protocol.md
+21,Qualitative examples,blocked,reports/qualitative_analysis.md
+22,Failure analysis,blocked,reports/benchmark_report.json
+23,Reproducibility configuration,measured,reports/reproducibility_report.json

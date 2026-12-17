@@ -1,0 +1,13 @@
+{
+  "cluster_identifiers": [],
+  "verified_clusters": 0,
+  "source_records": 348766,
+  "status": "not_available",
+  "recommended_candidate_pipeline": [
+    "normalize and deduplicate articles",
+    "retrieve date-window semantic neighbors",
+    "filter by named-entity overlap",
+    "manual double annotation",
+    "report agreement and coverage"
+  ]
+}

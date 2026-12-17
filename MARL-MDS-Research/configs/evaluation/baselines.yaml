@@ -1,0 +1,31 @@
+baselines:
+  - id: bart
+    checkpoint: facebook/bart-large-cnn
+    architecture: encoder-decoder
+    context_limit: 1024
+    fine_tuning_required: true
+  - id: pegasus
+    checkpoint: google/pegasus-xsum
+    architecture: encoder-decoder
+    context_limit: 1024
+    fine_tuning_required: true
+  - id: t5
+    checkpoint: google/flan-t5-base
+    architecture: text-to-text
+    context_limit: 512
+    fine_tuning_required: true
+  - id: led
+    checkpoint: allenai/led-base-16384
+    architecture: long-context encoder-decoder
+    context_limit: 16384
+    fine_tuning_required: true
+  - id: primera
+    checkpoint: allenai/PRIMERA-multinews
+    architecture: sparse MDS Transformer
+    context_limit: 4096
+    fine_tuning_required: true
+  - id: bigbird_pegasus
+    checkpoint: google/bigbird-pegasus-large-arxiv
+    architecture: sparse encoder-decoder
+    context_limit: 4096
+    fine_tuning_required: true

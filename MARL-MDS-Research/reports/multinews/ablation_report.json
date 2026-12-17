@@ -1,0 +1,57 @@
+{
+  "status": "blocked",
+  "experiment_executed": false,
+  "reason": "No verified MDS clusters, measured reward evaluators, or trained checkpoints.",
+  "configurations": [
+    {
+      "name": "complete_marl_mds",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "without_a1",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "without_a2",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "without_a3",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "without_rl",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "without_factuality_reward",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "without_coverage_reward",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "without_redundancy_penalty",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "without_kl",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    },
+    {
+      "name": "independent_agents",
+      "status": "not_run",
+      "reason": "No controlled retraining or model checkpoint."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "model_name": "facebook/bart-large-cnn",
+  "max_input_tokens": 1024,
+  "max_output_tokens": 160,
+  "min_output_tokens": 30,
+  "num_beams": 4,
+  "do_sample": false,
+  "seed": 13,
+  "device": "auto",
+  "mixed_precision": true
+}

@@ -1,0 +1,27 @@
+{
+  "audit_date": "2026-12-08",
+  "mode": "mds",
+  "train": {
+    "rows_seen": 279549,
+    "eligible_rows": 0,
+    "exclusions": {
+      "not_multi_document": 279529,
+      "invalid_document": 17,
+      "missing_reference_summary": 3
+    }
+  },
+  "validation": {
+    "rows_seen": 34664,
+    "eligible_rows": 0,
+    "exclusions": {
+      "not_multi_document": 34664
+    }
+  },
+  "test": {
+    "rows_seen": 34553,
+    "documents_per_example": 1.0,
+    "missing_reference_rows": 1,
+    "verified_mds_clusters": 0,
+    "benchmark_status": "blocked"
+  }
+}

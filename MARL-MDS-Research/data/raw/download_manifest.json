@@ -1,0 +1,60 @@
+{
+  "record_id": 17670865,
+  "doi": "10.5281/zenodo.17670865",
+  "version": "1.0.0",
+  "title": "NewsSumm: The World's Largest Human-Annotated Multi-Document News Summarization Dataset for Indian English",
+  "publication_date": "2025-11-21",
+  "access_right": "open",
+  "license": {
+    "id": "cc-by-4.0"
+  },
+  "creators": [
+    {
+      "name": "MOTGHARE, MANISH",
+      "affiliation": "Shri Ramdeobaba College of Engineering and Management, Nagpur, India",
+      "orcid": "0000-0002-0865-1380"
+    }
+  ],
+  "published_metadata": {
+    "description": "<p>NewsSumm is a comprehensive multi-document summarization dataset specifically curated for Indian news articles. This dataset is designed to facilitate research in Natural Language Processing (NLP), particularly in the domains of text summarization, multi-document synthesis, and information extraction.</p>\n<p>Dataset Overview:<br>The NewsSumm dataset contains a large collection of news articles from diverse Indian sources, along with their corresponding summaries. The dataset is structured to support both extractive and abstractive summarization tasks.</p>\n<p>Key Features:<br>- Large-scale collection of Indian news articles<br>- Multiple documents per topic/event<br>- High-quality reference summaries<br>- Diverse topics covering politics, sports, business, technology, and social issues<br>- Suitable for training and evaluating state-of-the-art summarization models</p>\n<p>Applications:<br>This dataset can be used for:<br>- Multi-document abstractive summarization research<br>- Single-document summarization<br>- Information retrieval and extraction<br>- Cross-document coreference resolution<br>- Fact-checking and verification systems<br>- NLP model benchmarking</p>\n<p>Developed by Suvidha Foundation as part of our ongoing research in AI and NLP for social impact.</p>\n<h3>Contribution of SyamPrasad Guda</h3>\n<p>SyamPrasad Guda made significant and sustained contributions to the development of the <strong>NewsSumm</strong> dataset. He has been an integral part of this research project since <strong>2022</strong>, playing a key role in shaping the dataset into a high-quality, world-class resource. His efforts were instrumental in data curation, annotation quality control, validation, and continuous refinement of the dataset. Through his technical expertise, attention to detail, and long-term commitment to the project, we were able to ensure consistency, accuracy, and reliability across the dataset. The quality of results achieved in NewsSumm would not have been possible without his valuable contributions and dedication.</p>",
+    "keywords": [
+      "Natural Language Processing",
+      "Text Summarization",
+      "Multi-document Summarization",
+      "News Summarization",
+      "Indian News",
+      "NLP Dataset"
+    ],
+    "dates": [
+      {
+        "type": "available",
+        "description": "News Dataset for LLM Tranining"
+      }
+    ],
+    "resource_type": {
+      "title": "Dataset",
+      "type": "dataset"
+    },
+    "journal": {
+      "issue": "12",
+      "pages": "508",
+      "title": "NewsSumm: The World's Largest Human-Annotated Multi-Document News Summarization Dataset for Indian English",
+      "volume": "14"
+    },
+    "language": "eng"
+  },
+  "record_url": "https://zenodo.org/records/17670865",
+  "metadata_checked_at_utc": "2026-12-12T05:17:22.716392+00:00",
+  "files": [
+    {
+      "id": "d00e14f0-8fed-4122-a879-3e7ac238c626",
+      "key": "NewsSumm Dataset.xlsx",
+      "size": 372450330,
+      "checksum": "md5:1b55e77a5e22a1d82d744a71dcf86fc3",
+      "links": {
+        "self": "https://zenodo.org/api/records/17670865/files/NewsSumm%20Dataset.xlsx/content"
+      }
+    }
+  ],
+  "downloaded_at_utc": "2026-12-12T05:17:23.990545+00:00"
+}

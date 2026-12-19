@@ -7,24 +7,20 @@ available. It requires a verified MDS test set, a loadable proposed checkpoint,
 and a measured evaluation runtime. The current run is blocked by all of these
 conditions.
 
-NewsSumm test characteristics measured locally:
-
-- 34,553 examples
-- 1.0 document per example
-- 343.065551 words per source on average
-- 98.245681 words per reference on average
-- single-document SDS classification
-
-The runner found exact text/ID overlap counts of 13 between train/test, 2 between
-validation/test, and 8 between train/validation. This additional contamination
-finding precludes silently using the test split for final claims.
+The canonical local evaluation split is `data/multinews/test.jsonl`, validated
+against `data/multinews/dataset_manifest.json`. Its on-disk split counts are
+41,417 train, 5,240 validation, and 5,262 test. A fresh exact-key/document-text
+overlap scan found zero train/test, validation/test, and train/validation
+overlaps. Reports claiming 5,594 test rows or overlap in these Multi-News files
+refer to stale or different datasets and must not be combined with these results.
 
 ## Baselines
 
 Baseline configurations are recorded in `configs/evaluation/baselines.yaml`.
-Checkpoint loading and parameter counts are not asserted until the optional Torch/
-Transformers stack is installed and an integrity probe succeeds. The exact named
-checkpoints are candidates for validation, not successful local models.
+The runner probes only local Hugging Face cache/checkpoint files by default; an
+online load is explicit. Parameter counts are reported only after model weights
+successfully load and are counted. The model IDs are candidates, not evidence of
+task adaptation or successful benchmark inference.
 
 ## Metrics
 
@@ -42,9 +38,25 @@ and models are absent. Factuality requires independently installed and validated
 QAFactEval, AlignScore, or compatible FactCC; no factuality score is inferred from
 ROUGE or an LLM.
 
-The evaluation runner accepts `--train`, `--validation`, `--newsumm-test`, and
+The evaluation runner accepts `--train`, `--validation`, `--test`, and
 `--manifest` paths so its gate and overlap audit can be reproduced against
-explicit split artifacts.
+explicit split artifacts. Its default report directory is `reports/multinews/`.
+To run a bounded CPU stage (one held-out example per locally loadable baseline)
+and record predictions, skip reasons, and ROUGE scores:
+
+```powershell
+python src/evaluation/run_evaluation.py `
+  --train data/multinews/train.jsonl `
+  --validation data/multinews/validation.jsonl `
+  --test data/multinews/test.jsonl `
+  --manifest data/multinews/dataset_manifest.json `
+  --output-dir reports/multinews `
+  --execute --limit 1
+```
+
+The staged output is not a full-test benchmark. BART/PEGASUS/LED/PRIMERA/T5/
+BigBird-Pegasus weights must load locally for a baseline to run; absent cache
+entries are reported as skipped instead of downloaded implicitly.
 
 Paired bootstrap, paired permutation, Holm-Bonferroni correction, and paired
 Cohen's dz are implemented for future measured pair arrays. No p-values or effect

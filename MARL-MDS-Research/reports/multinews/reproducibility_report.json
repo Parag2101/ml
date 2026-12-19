@@ -1,6 +1,6 @@
 {
-  "status": "blocked",
-  "experiment_executed": false,
+  "status": "partial",
+  "experiment_executed": true,
   "seed": 13,
   "python": "3.12.10",
   "runtime": {
@@ -9,16 +9,25 @@
     "transformers_installed": true,
     "nvidia_smi": null,
     "cuda_version": null,
-    "gpu_model": null
+    "gpu_model": null,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "device": "cpu",
+    "torch_version": "2.15.0+cpu"
   },
   "dataset": {
-    "source": "Zenodo 17670865",
-    "version": "1.0.0",
-    "license": "CC BY 4.0",
-    "sha256": "372F934101BD2DCB27AF2918709404D47817BFCC97EC07EF4A300F37430F47BA"
+    "source": "Hugging Face alexfabbri/multi_news",
+    "license": "Non-commercial research and educational use only",
+    "manifest": "data\\multinews\\dataset_manifest.json",
+    "split_counts": {
+      "train": 41417,
+      "validation": 5240,
+      "test": 5262
+    },
+    "strict_group_disjoint": true
   },
   "test_set": {
-    "path": "data/splits/test.jsonl",
+    "path": "data\\multinews\\test.jsonl",
     "held_out": true,
     "contamination_check_required": true
   },
@@ -26,8 +35,8 @@
     "decoding": "greedy or not applicable",
     "max_input_tokens": 1024,
     "max_output_tokens": 160,
-    "batch_size": "not run"
+    "batch_size": 1
   },
-  "checkpoints": "No verified local or loadable training/evaluation checkpoints.",
-  "open_problem": "No verified local/loadable checkpoints; GPU unavailable; external datasets and factuality evaluators are unavailable."
+  "checkpoints": "Checkpoint availability is verified separately by the evaluation run.",
+  "open_problem": "Training and full benchmarking are incomplete; only bounded checkpoint results are reported."
 }

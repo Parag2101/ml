@@ -15,10 +15,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, help="Optional YAML defaults file")
     parser.add_argument("--model", help="Hugging Face seq2seq model ID or path")
+    parser.add_argument("--revision", help="Pinned Hugging Face model revision")
     parser.add_argument("--train", type=Path)
     parser.add_argument("--validation", type=Path)
+    parser.add_argument("--test", type=Path)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--mode", choices=("mds", "single_document_sft"))
+    parser.add_argument("--seed", type=int)
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--max-input-tokens", type=int)
@@ -37,10 +40,13 @@ def main() -> int:
         parser.error("Specify --model or set model in --config.")
     config = SFTConfig(
         model_name=args.model,
-        train_path=args.train or Path("data/splits/train.jsonl"),
-        validation_path=args.validation or Path("data/splits/validation.jsonl"),
+        revision=args.revision,
+        train_path=args.train or Path("data/multinews/train.jsonl"),
+        validation_path=args.validation or Path("data/multinews/validation.jsonl"),
+        test_path=args.test,
         output_dir=args.output_dir or Path("outputs/training/sft"),
         mode=args.mode or "mds",
+        seed=args.seed if args.seed is not None else 13,
         epochs=args.epochs if args.epochs is not None else 3,
         batch_size=args.batch_size if args.batch_size is not None else 2,
         max_input_tokens=(

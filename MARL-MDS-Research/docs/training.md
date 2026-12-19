@@ -9,15 +9,25 @@ inferred from article text or metadata. Invalid rows are counted with exclusion
 reasons; they are not silently included or rewritten. The held-out test split is
 refused by the loader.
 
-Run the full split audit before allocating a model:
+The default MDS data is the verified local Multi-News preparation in
+`data/multinews/` (41,417 train, 5,240 validation, and 5,262 test rows). The test
+count is taken from the on-disk files and their manifest; older reports that say
+5,594 are stale. The gate also hashes split IDs, cluster IDs, and normalized
+document text against the test split and refuses to train if any overlap exists.
+
+Run the full split and contamination audit before allocating a model:
 
 ```powershell
-python src/training/check_training_data.py
+python src/training/check_training_data.py `
+  --train data/multinews/train.jsonl `
+  --validation data/multinews/validation.jsonl `
+  --test data/multinews/test.jsonl `
+  --output-dir reports/multinews
 ```
 
-The scanner writes `reports/training_gate.md` and `reports/training_gate.json`.
-If either split has no eligible MDS examples, training exits before importing
-PyTorch/Transformers or loading model weights.
+The scanner writes `training_gate.md` and `training_gate.json` in the output
+directory. If either split has no eligible MDS examples, or contamination is
+detected, training exits before loading model weights.
 
 ## Supervised fine-tuning
 
@@ -29,13 +39,14 @@ python -m pip install -r requirements-optional.txt
 python src/training/train_sft.py --config configs/training_sft.yaml
 ```
 
-The checked-in config uses MDS mode and will be blocked on the current NewsSumm
-release. `--mode single_document_sft` is an explicit research choice for
-article-summary fine-tuning; it must not be reported as MDS training. Inputs and
-references exceeding configured token limits raise an error instead of being
-silently truncated. Checkpoints are selected using full validation loss. Optional
-generation metrics can be limited to a fixed validation prefix; the loss still uses
-the full validation split.
+The checked-in config uses the verified Multi-News MDS splits. Inputs and
+references are explicitly truncated to the configured tokenizer limits
+(`max_input_tokens` and `max_target_tokens`); use a long-context checkpoint and
+increase the input limit when preserving more of the approximately 1,825-word
+source is required. Checkpoints are selected using full validation loss. Optional
+generation metrics can be limited to a fixed validation prefix; the loss still
+uses the full validation split. `--mode single_document_sft` remains an explicit
+article-summary task and must not be reported as MDS training.
 
 ## On-policy RL components
 
@@ -59,7 +70,11 @@ The generic multi-agent runner expects a Python factory returning configured
 environment/policy/optimizer adapters:
 
 ```powershell
-python src/training/train_marl.py --agent-factory your_module:build_training
+python src/training/train_marl.py `
+  --agent-factory your_module:build_training `
+  --train data/multinews/train.jsonl `
+  --validation data/multinews/validation.jsonl `
+  --test data/multinews/test.jsonl
 ```
 
 The factory receives `train_path`, `validation_path`, and the values in
@@ -72,9 +87,7 @@ similarity are required inputs, not default constants.
 ## Current execution status
 
 Infrastructure tests use synthetic records only to verify interfaces and guards;
-they are not dataset clusters or performance evidence. No model is downloaded and
-no SFT/RL episode is claimed unless its run emits its own result artifacts. The
-current NewsSumm release has single article-summary rows and no verified event
-clusters, so MDS training should remain blocked. See
-`reports/training_gate.md` for the scanned counts and current machine dependency
-status.
+they are not dataset clusters or performance evidence. No SFT/RL episode is
+claimed unless its run emits its own result artifacts. Current hardware and
+checkpoint availability are recorded by the training gate; a CPU-only profile is
+valid for bounded smoke tests, not evidence that a full training run completed.

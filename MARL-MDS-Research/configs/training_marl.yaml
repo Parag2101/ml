@@ -1,6 +1,9 @@
 algorithm: ppo
 episodes: 1000
 device: auto
+train: data/multinews/train.jsonl
+validation: data/multinews/validation.jsonl
+test: data/multinews/test.jsonl
 gamma: 0.99
 gae_lambda: 0.95
 local_reward_weight: 0.5

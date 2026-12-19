@@ -11,7 +11,13 @@
     "torch_installed": true,
     "transformers_installed": true,
     "nvidia_smi_available": false,
-    "gpu_status": "not verified; no torch runtime probe was run"
+    "torch_version": "2.15.0+cpu",
+    "cuda_build": null,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "device": "cpu",
+    "gpu_status": "CUDA unavailable; CPU execution selected"
   },
   "modes": {
     "mds": {
@@ -54,5 +60,17 @@
         "sample_failures": []
       }
     }
+  },
+  "contamination": {
+    "test_path": "data\\multinews\\test.jsonl",
+    "status": "eligible",
+    "train_test_overlap": 0,
+    "validation_test_overlap": 0,
+    "train_validation_overlap": 0,
+    "train_test_cluster_overlap": 0,
+    "validation_test_cluster_overlap": 0,
+    "train_validation_cluster_overlap": 0,
+    "contamination_detected": false,
+    "sample_train_test_overlaps": []
   }
 }

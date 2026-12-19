@@ -1,24 +1,38 @@
 # Benchmark evaluation report
 
-**Status:** blocked
+**Status:** partial
 
 ## Execution decision
 
-No baseline or MARL-MDS benchmark run was started because:
+A bounded smoke benchmark ran; this is not a full-test result.
 
-- The original NewsSumm release has zero verified event-level clusters.
-- No production dataset-backed SFT/RL model checkpoint exists.
-- Verified MDS gate: `eligible`.
+- MARL-MDS has no trained checkpoint.
+- Verified MDS gate: `eligible` (Hugging Face alexfabbri/multi_news).
+- Locally loadable baseline checkpoints: 1/6.
 - Torch: `True`; Transformers: `True`.
-- GPU: `not available or not detected`.
-- CNN/DailyMail and Newsroom are not present with verified local splits.
+- Execution device: `cpu`; GPU: `unavailable`.
+- Contamination detected: `False`.
+
+## Measured baseline results
+
+| Model | Status | N | ROUGE-1 F1 | ROUGE-2 F1 | ROUGE-L F1 | Truncated inputs |
+|---|---|---:|---:|---:|---:|---:|
+| BART | measured | 1 | 0.2315112540192926 | 0.05825242718446602 | 0.1157556270096463 | 1 |
+| PEGASUS | skipped | 0 |  |  |  |  |
+| T5 | skipped | 0 |  |  |  |  |
+| LED | skipped | 0 |  |  |  |  |
+| PRIMERA | skipped | 0 |  |  |  |  |
+| BigBird-Pegasus | skipped | 0 |  |  |  |  |
+| MARL-MDS | skipped | 0 |  |  |  |  |
+
+Unavailable checkpoints and failed models retain explicit reasons in `benchmark_report.json`; MARL-MDS and ablations remain unmeasured.
 
 ## Dataset characteristics
 
-- Test examples: 5594
-- Average documents per example: 2.767787
-- Average source length: 1825.282982
-- Average reference length: 225.872363
+- Test examples: 5262
+- Average documents per example: 2.686051
+- Average source length: 1860.320981
+- Average reference length: 227.598062
 - Classification: MDS
 
 ## Split contamination
@@ -31,4 +45,4 @@ No baseline or MARL-MDS benchmark run was started because:
 
 ## Scientific integrity
 
-All prediction, metric, table, chart, ablation, and significance values remain unmeasured. No fabricated baseline checkpoints or experimental scores are reported.
+The measured smoke metrics cover only the bounded examples and must not be presented as full test-set or thesis benchmark results.

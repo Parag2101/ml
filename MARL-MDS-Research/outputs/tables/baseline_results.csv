@@ -1,0 +1,13 @@
+model,checkpoint,revision,status,attempted,processed,failed,input_truncated_examples,mean_latency_seconds,rouge1_f1,rouge2_f1,rougeL_f1,reason
+BART,facebook/bart-large-cnn,37f520fa929c961707657b28798b30c003dd100b,measured,1,1,0,1,25.130668499999956,0.2315112540192926,0.05825242718446602,0.1157556270096463,
+PEGASUS,google/pegasus-xsum,8d8ffc158a3bee9fbb03afacdfc347c823c5ec8b,skipped,0,0,0,,,,,,"Checkpoint load failed (OSError): We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.. Use an explicit online load to fetch the Hugging Face checkpoint."
+T5,google/flan-t5-base,7bcac572ce56db69c1ea7c8af255c5d7c9672fc2,skipped,0,0,0,,,,,,"Checkpoint load failed (OSError): We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.. Use an explicit online load to fetch the Hugging Face checkpoint."
+LED,allenai/led-base-16384,38335783885b338d93791936c54bb4be46bebed9,skipped,0,0,0,,,,,,"Checkpoint load failed (OSError): We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.. Use an explicit online load to fetch the Hugging Face checkpoint."
+PRIMERA,allenai/PRIMERA-multinews,1b507148874734de104f3a5e98a69f384db616fe,skipped,0,0,0,,,,,,"Checkpoint load failed (OSError): We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.. Use an explicit online load to fetch the Hugging Face checkpoint."
+BigBird-Pegasus,google/bigbird-pegasus-large-arxiv,c5ae494f3d319933617d513f8491c5be87f5d35b,skipped,0,0,0,,,,,,"Checkpoint load failed (OSError): We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.
+Check your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.. Use an explicit online load to fetch the Hugging Face checkpoint."
+MARL-MDS,No trained checkpoint,,skipped,0,0,0,,,,,,Agent 3 completed no training and saved no model checkpoint.

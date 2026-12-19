@@ -13,6 +13,7 @@ from reinforcement_learning.credit_assignment import (
 from reinforcement_learning.environment import A3GenerationEnvironment
 from training.check_training_data import audit_splits
 from training.jsonl_dataset import DatasetGateError, IndexedJsonlDataset, scan_jsonl
+from training.sft_trainer import SFTConfig, _tokenize_batch
 
 
 def _record(document_text="Article text.", split="train", verified=False, documents=1):
@@ -112,6 +113,69 @@ def test_training_gate_reports_both_mds_and_single_document_eligibility(tmp_path
     assert result["modes"]["mds"]["train"]["scan"]["usable_rows"] == 0
     assert result["modes"]["single_document_sft"]["train"]["usable_rows"] == 1
     assert (tmp_path / "reports" / "training_gate.md").is_file()
+
+
+def test_training_gate_blocks_cross_split_contamination(tmp_path):
+    train = tmp_path / "train.jsonl"
+    validation = tmp_path / "validation.jsonl"
+    test = tmp_path / "test.jsonl"
+    train.write_text(
+        json.dumps(_record("Train source.", verified=True, documents=2)) + "\n",
+        encoding="utf-8",
+    )
+    validation.write_text(
+        json.dumps(_record("Validation source.", split="validation",
+                           verified=True, documents=2)) + "\n",
+        encoding="utf-8",
+    )
+    test.write_text(
+        json.dumps(_record("Train source.", split="test",
+                           verified=True, documents=2)) + "\n",
+        encoding="utf-8",
+    )
+
+    result = audit_splits(train, validation, tmp_path / "reports", test)
+
+    assert result["status"] == "blocked"
+    assert result["contamination"]["contamination_detected"] is True
+    assert result["contamination"]["train_test_overlap"] > 0
+
+
+def test_sft_tokenizer_truncates_and_counts_long_inputs(tmp_path):
+    class Tokenizer:
+        def __init__(self):
+            self.truncation_calls = []
+
+        def __call__(self, texts=None, text_target=None, truncation=False,
+                     max_length=None, **kwargs):
+            content = text_target if text_target is not None else texts
+            sequences = [list(range(len(text.split()))) for text in content]
+            if truncation:
+                self.truncation_calls.append(max_length)
+                sequences = [sequence[:max_length] for sequence in sequences]
+            return {"input_ids": sequences}
+
+    tokenizer = Tokenizer()
+    config = SFTConfig(
+        model_name="test-model",
+        train_path=tmp_path / "train.jsonl",
+        validation_path=tmp_path / "validation.jsonl",
+        output_dir=tmp_path / "output",
+        max_input_tokens=5,
+        max_target_tokens=3,
+    )
+
+    inputs, targets, truncated_inputs, truncated_targets = _tokenize_batch(
+        tokenizer,
+        ["one two three four five six"],
+        ["one two three four"],
+        config,
+    )
+
+    assert len(inputs["input_ids"][0]) == 5
+    assert len(targets["input_ids"][0]) == 3
+    assert (truncated_inputs, truncated_targets) == (1, 1)
+    assert tokenizer.truncation_calls == [5, 3]
 
 
 def test_generation_environment_rejects_non_finite_reward():

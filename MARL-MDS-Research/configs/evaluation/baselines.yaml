@@ -1,31 +1,37 @@
 baselines:
   - id: bart
     checkpoint: facebook/bart-large-cnn
+    revision: 37f520fa929c961707657b28798b30c003dd100b
     architecture: encoder-decoder
     context_limit: 1024
     fine_tuning_required: true
   - id: pegasus
     checkpoint: google/pegasus-xsum
+    revision: 8d8ffc158a3bee9fbb03afacdfc347c823c5ec8b
     architecture: encoder-decoder
     context_limit: 1024
     fine_tuning_required: true
   - id: t5
     checkpoint: google/flan-t5-base
+    revision: 7bcac572ce56db69c1ea7c8af255c5d7c9672fc2
     architecture: text-to-text
     context_limit: 512
     fine_tuning_required: true
   - id: led
     checkpoint: allenai/led-base-16384
+    revision: 38335783885b338d93791936c54bb4be46bebed9
     architecture: long-context encoder-decoder
     context_limit: 16384
     fine_tuning_required: true
   - id: primera
     checkpoint: allenai/PRIMERA-multinews
+    revision: 1b507148874734de104f3a5e98a69f384db616fe
     architecture: sparse MDS Transformer
     context_limit: 4096
     fine_tuning_required: true
   - id: bigbird_pegasus
     checkpoint: google/bigbird-pegasus-large-arxiv
+    revision: c5ae494f3d319933617d513f8491c5be87f5d35b
     architecture: sparse encoder-decoder
     context_limit: 4096
     fine_tuning_required: true

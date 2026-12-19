@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import math
 import random
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -14,6 +14,7 @@ from rewards.rouge_reward import RougeReward
 from training.environment_info import training_environment
 from training.jsonl_dataset import DatasetGateError, IndexedJsonlDataset
 from training.training_metrics import CsvMetricsLogger
+from evaluation.contamination import contamination
 
 
 @dataclass(frozen=True)
@@ -22,8 +23,10 @@ class SFTConfig:
     train_path: Path
     validation_path: Path
     output_dir: Path
+    revision: str | None = None
+    test_path: Path | None = None
     mode: str = "mds"
-    seed: int = 17
+    seed: int = 13
     learning_rate: float = 3e-5
     batch_size: int = 2
     gradient_accumulation_steps: int = 8
@@ -72,11 +75,38 @@ def _serialize_documents(example: Mapping[str, Any]) -> str:
     )
 
 
+def _tokenize_batch(tokenizer, source_texts: Sequence[str],
+                    targets: Sequence[str], config: SFTConfig
+                    ) -> tuple[dict[str, Any], dict[str, Any], int, int]:
+    source_lengths = [
+        len(ids)
+        for ids in tokenizer(source_texts, truncation=False)["input_ids"]
+    ]
+    target_lengths = [
+        len(ids)
+        for ids in tokenizer(text_target=targets, truncation=False)["input_ids"]
+    ]
+    model_inputs = tokenizer(
+        source_texts, padding=True, truncation=True,
+        max_length=config.max_input_tokens, return_tensors="pt",
+    )
+    target_inputs = tokenizer(
+        text_target=targets, padding=True, truncation=True,
+        max_length=config.max_target_tokens, return_tensors="pt",
+    )
+    return (
+        model_inputs,
+        target_inputs,
+        sum(length > config.max_input_tokens for length in source_lengths),
+        sum(length > config.max_target_tokens for length in target_lengths),
+    )
+
+
 class SFTTrainer:
     """Supervised fine-tuning with validation-only checkpoint selection.
 
-    Dataset/schema gates run before model loading. Overlong examples raise an error;
-    no example is silently truncated or removed by the collator.
+    Dataset/schema and contamination gates run before model loading. Tokenizer
+    truncation is explicit and the number of affected examples is recorded.
     """
 
     def __init__(self, config: SFTConfig, logger=None) -> None:
@@ -88,6 +118,13 @@ class SFTTrainer:
         # Inspect actual splits first; invalid MDS data fails before importing torch
         # or downloading a pretrained checkpoint.
         self.config.output_dir.mkdir(parents=True, exist_ok=True)
+        run_config = asdict(self.config)
+        for key, value in run_config.items():
+            if isinstance(value, Path):
+                run_config[key] = str(value)
+        (self.config.output_dir / "run_config.json").write_text(
+            json.dumps(run_config, indent=2), encoding="utf-8"
+        )
         datasets = {}
         failures = {}
         for split, path in (
@@ -121,6 +158,41 @@ class SFTTrainer:
                 f"Training eligibility failed; see "
                 f"{self.config.output_dir / 'training_blocked.json'}."
             )
+        if self.config.test_path is not None:
+            try:
+                overlap = contamination(
+                    self.config.train_path,
+                    self.config.validation_path,
+                    self.config.test_path,
+                )
+            except (OSError, json.JSONDecodeError) as exc:
+                gate_result = {
+                    "status": "blocked",
+                    "mode": self.config.mode,
+                    "training_started": False,
+                    "contamination_error": f"{type(exc).__name__}: {exc}",
+                }
+                (self.config.output_dir / "training_blocked.json").write_text(
+                    json.dumps(gate_result, indent=2), encoding="utf-8"
+                )
+                raise DatasetGateError(
+                    f"Split contamination gate failed; see "
+                    f"{self.config.output_dir / 'training_blocked.json'}."
+                ) from exc
+            if overlap["contamination_detected"]:
+                gate_result = {
+                    "status": "blocked",
+                    "mode": self.config.mode,
+                    "training_started": False,
+                    "contamination": overlap,
+                }
+                (self.config.output_dir / "training_blocked.json").write_text(
+                    json.dumps(gate_result, indent=2), encoding="utf-8"
+                )
+                raise DatasetGateError(
+                    f"Split contamination detected; training refused. See "
+                    f"{self.config.output_dir / 'training_blocked.json'}."
+                )
         train_data, validation_data = datasets["train"], datasets["validation"]
         return self._train(train_data, validation_data)
 
@@ -138,9 +210,17 @@ class SFTTrainer:
         np.random.seed(config.seed)
         torch.manual_seed(config.seed)
         use_cuda = torch.cuda.is_available()
+        if use_cuda:
+            torch.cuda.manual_seed_all(config.seed)
+            torch.backends.cudnn.deterministic = True
+            torch.backends.cudnn.benchmark = False
         device = torch.device("cuda" if use_cuda else "cpu")
-        tokenizer = AutoTokenizer.from_pretrained(config.model_name)
-        model = AutoModelForSeq2SeqLM.from_pretrained(config.model_name)
+        tokenizer = AutoTokenizer.from_pretrained(
+            config.model_name, revision=config.revision
+        )
+        model = AutoModelForSeq2SeqLM.from_pretrained(
+            config.model_name, revision=config.revision
+        )
         model.to(device)
         if config.gradient_checkpointing and hasattr(model, "gradient_checkpointing_enable"):
             model.gradient_checkpointing_enable()
@@ -150,25 +230,14 @@ class SFTTrainer:
         def collate(examples: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             source_texts = [_serialize_documents(example) for example in examples]
             targets = [str(example["reference_summary"]) for example in examples]
-            model_inputs = tokenizer(source_texts, padding=True, truncation=False, return_tensors="pt")
-            target_inputs = tokenizer(text_target=targets, padding=True, truncation=False,
-                                      return_tensors="pt")
-            lengths = model_inputs["attention_mask"].sum(dim=1)
-            target_lengths = target_inputs["attention_mask"].sum(dim=1)
-            if bool((lengths > config.max_input_tokens).any()):
-                failures = [
-                    {"example_id": e["example_id"], "input_tokens": int(n)}
-                    for e, n in zip(examples, lengths.tolist())
-                    if n > config.max_input_tokens
-                ]
-                raise ValueError(f"Examples exceed max_input_tokens; no truncation applied: {failures}")
-            if bool((target_lengths > config.max_target_tokens).any()):
-                failures = [
-                    {"example_id": e["example_id"], "target_tokens": int(n)}
-                    for e, n in zip(examples, target_lengths.tolist())
-                    if n > config.max_target_tokens
-                ]
-                raise ValueError(f"References exceed max_target_tokens; no truncation applied: {failures}")
+            (
+                model_inputs,
+                target_inputs,
+                truncated_inputs,
+                truncated_targets,
+            ) = _tokenize_batch(
+                tokenizer, source_texts, targets, config,
+            )
             labels = target_inputs["input_ids"].clone()
             labels[target_inputs["attention_mask"] == 0] = -100
             return {
@@ -176,11 +245,16 @@ class SFTTrainer:
                 "attention_mask": model_inputs["attention_mask"],
                 "labels": labels,
                 "example_ids": [str(e["example_id"]) for e in examples],
+                "truncated_input_examples": truncated_inputs,
+                "truncated_target_examples": truncated_targets,
             }
 
+        generator = torch.Generator()
+        generator.manual_seed(config.seed)
         train_loader = DataLoader(
             train_data, batch_size=config.batch_size, shuffle=True,
             num_workers=config.num_workers, collate_fn=collate,
+            generator=generator,
         )
         validation_loader = DataLoader(
             validation_data, batch_size=config.batch_size, shuffle=False,
@@ -202,9 +276,12 @@ class SFTTrainer:
         for epoch in range(config.epochs):
             model.train()
             running, examples_seen = 0.0, 0
+            truncated_inputs, truncated_targets = 0, 0
             optimizer.zero_grad(set_to_none=True)
             pending = 0
             for batch_index, batch in enumerate(train_loader):
+                truncated_inputs += batch.pop("truncated_input_examples")
+                truncated_targets += batch.pop("truncated_target_examples")
                 batch = {key: value.to(device) if torch.is_tensor(value) else value
                          for key, value in batch.items()}
                 with torch.cuda.amp.autocast(enabled=use_cuda and config.mixed_precision):
@@ -242,6 +319,8 @@ class SFTTrainer:
             )
             row = {
                 "epoch": epoch + 1, "step": step, "train_loss": train_loss,
+                "input_examples_truncated": truncated_inputs,
+                "target_examples_truncated": truncated_targets,
                 **validation_metrics,
                 "learning_rate": scheduler.get_last_lr()[0],
                 "gpu_memory_allocated_bytes": int(torch.cuda.max_memory_allocated(device))
@@ -265,6 +344,11 @@ class SFTTrainer:
             "best_validation_loss": best_validation_loss,
             "checkpoint": str(config.output_dir / "best"),
             "mode": config.mode,
+            "model": config.model_name,
+            "revision": config.revision,
+            "seed": config.seed,
+            "device": str(device),
+            "execution_environment": training_environment(),
             "train_scan": train_data.scan.as_dict(),
             "validation_scan": validation_data.scan.as_dict(),
             "history": history,
@@ -280,10 +364,14 @@ class SFTTrainer:
         from rewards.rouge_reward import RougeReward
 
         model.eval()
-        loss_sum, count, generated_count, predictions, references = 0.0, 0, 0, [], []
+        loss_sum, count, generated_count = 0.0, 0, 0
+        truncated_inputs, truncated_targets = 0, 0
+        predictions, references = [], []
         rouge = RougeReward()
         with torch.inference_mode():
             for batch in loader:
+                truncated_inputs += batch["truncated_input_examples"]
+                truncated_targets += batch["truncated_target_examples"]
                 batch = {key: value.to(device) if torch.is_tensor(value) else value
                          for key, value in batch.items()}
                 output = model(
@@ -319,6 +407,8 @@ class SFTTrainer:
             "validation_loss": loss_sum / max(count, 1),
             "validation_examples_evaluated": count,
             "generation_examples_evaluated": generated_count,
+            "input_examples_truncated": truncated_inputs,
+            "target_examples_truncated": truncated_targets,
             "rouge1": float(np.mean([item["rouge1"] for item in rouge_values])) if rouge_values else None,
             "rouge2": float(np.mean([item["rouge2"] for item in rouge_values])) if rouge_values else None,
             "rougeL": float(np.mean([item["rougeL"] for item in rouge_values])) if rouge_values else None,

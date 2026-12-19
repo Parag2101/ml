@@ -1,4 +1,4 @@
-"""Report optional training runtime availability without importing ML frameworks."""
+"""Report the resolved training hardware profile."""
 from __future__ import annotations
 
 import importlib.util
@@ -11,14 +11,31 @@ def training_environment() -> dict[str, Any]:
     torch_installed = importlib.util.find_spec("torch") is not None
     transformers_installed = importlib.util.find_spec("transformers") is not None
     nvidia_smi_available = shutil.which("nvidia-smi") is not None
-    return {
+    result: dict[str, Any] = {
         "python_version": platform.python_version(),
         "torch_installed": torch_installed,
         "transformers_installed": transformers_installed,
         "nvidia_smi_available": nvidia_smi_available,
-        "gpu_status": (
-            "not verified; no torch runtime probe was run"
-            if torch_installed or nvidia_smi_available
-            else "not verified; torch and nvidia-smi are unavailable"
-        ),
+        "torch_version": None,
+        "cuda_build": None,
+        "cuda_available": False,
+        "gpu_count": 0,
+        "gpu_name": None,
+        "device": "cpu",
     }
+    if torch_installed:
+        import torch
+
+        result["torch_version"] = torch.__version__
+        result["cuda_build"] = torch.version.cuda
+        result["cuda_available"] = bool(torch.cuda.is_available())
+        result["gpu_count"] = int(torch.cuda.device_count())
+        if result["cuda_available"]:
+            result["device"] = "cuda"
+            result["gpu_name"] = torch.cuda.get_device_name(0)
+    result["gpu_status"] = (
+        f"CUDA available: {result['gpu_name']}"
+        if result["cuda_available"]
+        else "CUDA unavailable; CPU execution selected"
+    )
+    return result

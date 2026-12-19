@@ -19,9 +19,9 @@ builders, audit evidence, and tests.
 | Three-agent architecture | Modular A1/A2/A3 implementation and A1 -> A2 -> A3 orchestration |
 | Tests | `55/55` tests pass |
 | Audit and evidence pipeline | Working; canonical evidence is under `reports/evidence/pilot/` and `reports/` |
-| NewsSumm MDS training | Blocked: zero verified multi-document cluster rows |
-| RL training | `rl_trained=false`; only generic/synthetic RL helpers and smoke checks exist |
-| Multi-document event-cluster training | Pending acquisition of licensed, verified cluster data and group-disjoint splits |
+| Multi-News MDS data | Verified local event clusters; 41,417 train / 5,240 validation / 5,262 test; zero detected split overlap |
+| SFT/MARL training | Not started; no trained MARL-MDS checkpoint or measured dataset-backed RL result |
+| Baseline evaluation | Not yet measured; local checkpoint availability is probed, missing models retain explicit reasons |
 
 ## Directory map
 
@@ -127,15 +127,34 @@ field must be checked before outputs are described as abstractive.
 Before SFT or MARL work, run:
 
 ```powershell
-python src/training/check_training_data.py
+python src/training/check_training_data.py `
+  --train data/multinews/train.jsonl `
+  --validation data/multinews/validation.jsonl `
+  --test data/multinews/test.jsonl `
+  --output-dir reports/multinews
 ```
 
-The gate requires usable verified cluster rows and refuses held-out test leakage.
-NewsSumm does not satisfy the MDS eligibility contract, so the reported result is
-`training_started=false` / `status=blocked`. The gate files are retained unchanged:
+The gate requires usable verified cluster rows and zero held-out split overlap.
+The checked-in Multi-News manifest and JSONL files contain 5,262 test rows;
+references to 5,594 are stale. Training remains `training_started=false` until an
+actual run produces its own result artifacts. Gate files are written to:
 
-- [reports/training_gate.json](reports/training_gate.json)
-- [reports/training_gate.md](reports/training_gate.md)
+- [reports/multinews/training_gate.json](reports/multinews/training_gate.json)
+- [reports/multinews/training_gate.md](reports/multinews/training_gate.md)
+
+Run the bounded, explicitly synthetic training/PPO smoke checks with:
+
+```powershell
+python src/training/smoke_test.py `
+  --train data/multinews/train.jsonl `
+  --validation data/multinews/validation.jsonl `
+  --test data/multinews/test.jsonl `
+  --output-dir reports/multinews `
+  --seed 13
+```
+
+The report distinguishes this smoke from production SFT/MARL training and
+benchmark results.
 
 Do not represent single-document SFT, synthetic PPO, checkpoint smoke tests, or
 extractive fallback output as trained MDS or validated learned MARL.

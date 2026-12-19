@@ -29,22 +29,22 @@ def _lcs(left: Sequence[str], right: Sequence[str]) -> int:
     return prior[-1]
 
 
-def _lcs_right_indices(reference: Sequence[str], candidate: Sequence[str]) -> set[int]:
-    rows, columns = len(reference), len(candidate)
+def _lcs_pairs(left: Sequence[str], right: Sequence[str]) -> list[tuple[int, int]]:
+    rows, columns = len(left), len(right)
     lengths = [[0] * (columns + 1) for _ in range(rows + 1)]
     for row in range(1, rows + 1):
         for column in range(1, columns + 1):
-            if reference[row - 1] == candidate[column - 1]:
+            if left[row - 1] == right[column - 1]:
                 lengths[row][column] = lengths[row - 1][column - 1] + 1
             else:
                 lengths[row][column] = max(
                     lengths[row - 1][column], lengths[row][column - 1]
                 )
-    matched = set()
+    matched = []
     row, column = rows, columns
     while row and column:
-        if reference[row - 1] == candidate[column - 1]:
-            matched.add(row - 1)
+        if left[row - 1] == right[column - 1]:
+            matched.append((row - 1, column - 1))
             row -= 1
             column -= 1
         elif lengths[row - 1][column] >= lengths[row][column - 1]:
@@ -65,16 +65,27 @@ def _sentences(text: str) -> list[list[str]]:
 def _rouge_lsum(prediction: str, reference: str) -> dict[str, float]:
     candidate_sentences = _sentences(prediction)
     reference_sentences = _sentences(reference)
-    overlap = 0
-    for reference_sentence in reference_sentences:
-        matched_union: set[int] = set()
-        for candidate_sentence in candidate_sentences:
-            matched_union.update(
-                _lcs_right_indices(reference_sentence, candidate_sentence)
-            )
-        overlap += len(matched_union)
     candidate_length = sum(map(len, candidate_sentences))
-    reference_length = sum(map(len, reference_sentences))
+    reference_tokens = [
+        token for sentence in reference_sentences for token in sentence
+    ]
+    used_reference_positions: set[int] = set()
+    overlap = 0
+    for candidate_sentence in candidate_sentences:
+        available_positions = [
+            index for index in range(len(reference_tokens))
+            if index not in used_reference_positions
+        ]
+        available_reference = [
+            reference_tokens[index] for index in available_positions
+        ]
+        pairs = _lcs_pairs(candidate_sentence, available_reference)
+        overlap += len(pairs)
+        used_reference_positions.update(
+            available_positions[reference_index]
+            for _, reference_index in pairs
+        )
+    reference_length = len(reference_tokens)
     return _prf(overlap, candidate_length, reference_length)
 
 

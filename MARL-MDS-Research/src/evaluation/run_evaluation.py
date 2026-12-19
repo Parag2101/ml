@@ -3,15 +3,24 @@ from __future__ import annotations
 
 import argparse
 import csv
+import importlib.util
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from evaluation.inference import validate_newsumm_test_gate
-from evaluation.model_loader import MODEL_SPECS, runtime_diagnostics, validate_checkpoint
+from evaluation.inference import stream_jsonl, validate_newsumm_test_gate
+from evaluation.metrics.rouge_metrics import rouge_rows
+from evaluation.metrics.factuality_metrics import factuality_status
+from evaluation.model_loader import (
+    MODEL_SPECS,
+    load_checkpoint,
+    runtime_diagnostics,
+    validate_checkpoint,
+)
 from evaluation.contamination import contamination
 from evaluation.reproducibility import write_manifest
 
@@ -28,6 +37,106 @@ ABLATIONS = (
     ("no_kl", "Without KL regularization"),
     ("independent_agents", "Independent rather than cooperative agents"),
 )
+
+
+def evaluate_local_baseline(spec, test_path: Path, output_dir: Path,
+                            limit: int) -> dict[str, Any]:
+    import torch
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        spec.checkpoint,
+        revision=spec.hub_revision,
+        local_files_only=True,
+    )
+    model = load_checkpoint(
+        spec.checkpoint,
+        device="cpu",
+        local_files_only=True,
+        revision=spec.hub_revision,
+    )
+    model.eval()
+    prediction_path = output_dir / "predictions" / f"{spec.model_id.lower().replace('-', '_')}.jsonl"
+    prediction_path.parent.mkdir(parents=True, exist_ok=True)
+    pairs = []
+    attempted = failed = truncated_count = 0
+    elapsed = 0.0
+    with prediction_path.open("w", encoding="utf-8") as target:
+        for row in stream_jsonl(test_path):
+            if attempted >= limit:
+                break
+            attempted += 1
+            source = "\n\n".join(
+                str(document.get("text", ""))
+                for document in row.get("documents", [])
+            )
+            input_length = len(
+                tokenizer(source, truncation=False)["input_ids"]
+            )
+            truncated = bool(spec.context_limit and input_length > spec.context_limit)
+            truncated_count += int(truncated)
+            encoded = tokenizer(
+                source,
+                return_tensors="pt",
+                truncation=True,
+                max_length=spec.context_limit,
+            )
+            started = time.perf_counter()
+            try:
+                with torch.inference_mode():
+                    generated = model.generate(
+                        **encoded,
+                        max_new_tokens=160,
+                        num_beams=4,
+                        do_sample=False,
+                    )
+                prediction = tokenizer.decode(
+                    generated[0], skip_special_tokens=True
+                ).strip()
+                if not prediction:
+                    raise ValueError("Model produced an empty summary.")
+            except (RuntimeError, ValueError, TypeError) as exc:
+                failed += 1
+                target.write(json.dumps({
+                    "status": "failed",
+                    "model": spec.model_id,
+                    "example_id": row.get("example_id"),
+                    "error": type(exc).__name__,
+                    "message": str(exc),
+                    "truncated": truncated,
+                }, ensure_ascii=False) + "\n")
+                continue
+            latency = time.perf_counter() - started
+            elapsed += latency
+            reference = str(row["reference_summary"])
+            pairs.append((prediction, reference))
+            target.write(json.dumps({
+                "status": "ok",
+                "model": spec.model_id,
+                "checkpoint": spec.checkpoint,
+                "revision": spec.hub_revision,
+                "example_id": row["example_id"],
+                "prediction": prediction,
+                "reference": reference,
+                "input_tokens_before_truncation": input_length,
+                "truncated": truncated,
+                "latency_seconds": latency,
+            }, ensure_ascii=False) + "\n")
+    del model
+    return {
+        "model": spec.model_id,
+        "checkpoint": spec.checkpoint,
+        "revision": spec.hub_revision,
+        "status": "measured" if pairs else "failed",
+        "attempted": attempted,
+        "processed": len(pairs),
+        "failed": failed,
+        "input_truncated_examples": truncated_count,
+        "mean_latency_seconds": elapsed / max(len(pairs), 1),
+        "metrics": rouge_rows(pairs) if pairs else None,
+        "predictions": str(prediction_path),
+        "reason": None if pairs else "No predictions were successfully generated.",
+    }
 
 
 def dataset_characteristics(test_path: Path) -> dict[str, Any]:
@@ -56,21 +165,23 @@ def dataset_characteristics(test_path: Path) -> dict[str, Any]:
     }
 
 
-def write_model_configs(path: Path) -> None:
+def write_model_configs(path: Path, model_status: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=[
-            "model", "architecture", "checkpoint", "task_adaptation",
+            "model", "architecture", "checkpoint", "hub_revision", "provenance",
+            "task_adaptation",
             "context_limit", "fine_tuning_required", "checkpoint_status",
             "loads", "parameter_count",
         ])
         writer.writeheader()
-        for spec in MODEL_SPECS.values():
-            validation = validate_checkpoint(spec)
+        for spec, validation in zip(MODEL_SPECS.values(), model_status):
             writer.writerow({
                 "model": spec.model_id,
                 "architecture": spec.architecture,
                 "checkpoint": spec.checkpoint,
+                "hub_revision": spec.hub_revision,
+                "provenance": validation["provenance"],
                 "task_adaptation": spec.task_adaptation,
                 "context_limit": spec.context_limit,
                 "fine_tuning_required": spec.fine_tuning_required,
@@ -82,25 +193,50 @@ def write_model_configs(path: Path) -> None:
 
 def write_blocked_report(output_dir: Path, gate: dict[str, Any],
                          dataset: dict[str, Any],
-                         contamination_report: dict[str, Any]) -> dict[str, Any]:
+                         contamination_report: dict[str, Any],
+                         model_status: list[dict[str, Any]],
+                         evaluation_results: list[dict[str, Any]] | None = None
+                         ) -> dict[str, Any]:
     output_dir.mkdir(parents=True, exist_ok=True)
     runtime = runtime_diagnostics()
+    measured = evaluation_results or []
+    results_measured = any(item["processed"] > 0 for item in measured)
     report = {
-        "status": "blocked",
-        "benchmark_executed": False,
-        "results_measured": False,
+        "status": "partial" if results_measured else "blocked",
+        "experiment_executed": bool(measured),
+        "benchmark_executed": bool(measured),
+        "results_measured": results_measured,
+        "evaluation_scope": "bounded smoke" if measured else "not run",
+        "full_test_evaluation": False,
         "gate": gate,
-        "newsumm_characteristics": dataset,
+        "dataset_characteristics": dataset,
         "contamination": contamination_report,
         "supported_datasets": [
             {"dataset": str(gate["dataset"]), "status": gate["status"], "reason": gate["reason"]},
             {"dataset": "CNN/DailyMail", "status": "not_accessed", "reason": "No official split or license evidence in this workspace."},
             {"dataset": "Newsroom", "status": "not_accessed", "reason": "No official split or license evidence in this workspace."},
-            {"dataset": "Multi-News", "status": "not_accessed", "reason": "No dataset or verified local split in this workspace."},
         ],
         "runtime": runtime,
-        "model_status": [
-            validate_checkpoint(spec) for spec in MODEL_SPECS.values()
+        "model_status": model_status,
+        "metric_status": {
+            "rouge": {
+                "status": "measured" if results_measured else "available_not_measured",
+                "implementation": "src/evaluation/metrics/rouge_metrics.py",
+            },
+            "bertscore": {
+                "package_installed": importlib.util.find_spec("bert_score") is not None,
+                "status": "not_measured",
+                "reason": "BERTScore encoder inference was not part of this bounded run.",
+            },
+            "factuality": factuality_status(),
+        },
+        "baseline_results": measured,
+        "baseline_skip_reasons": [
+            {
+                "model": item["model"],
+                "reason": item.get("reason"),
+            }
+            for item in measured if item["status"] != "measured"
         ],
         "ablation_status": [
             {"configuration": label, "status": "blocked",
@@ -109,8 +245,8 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
         ],
         "training_and_evaluation_warning": (
             "No aggregate or sample result was invented. "
-            "Structural MDS eligibility does not replace the missing trained checkpoints "
-            "and measured baseline results."
+            "A structurally eligible MDS dataset does not establish model results; "
+            "each checkpoint must load and predictions must be measured."
         ),
     }
     (output_dir / "benchmark_report.json").write_text(
@@ -119,18 +255,41 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
     lines = [
         "# Benchmark evaluation report",
         "",
-        "**Status:** blocked",
+        f"**Status:** {'partial' if results_measured else 'blocked'}",
         "",
         "## Execution decision",
         "",
-        "No baseline or MARL-MDS benchmark run was started because:",
+        (
+            "A bounded smoke benchmark ran; this is not a full-test result."
+            if results_measured else
+            "No benchmark predictions were measured because:"
+        ),
         "",
-        "- The original NewsSumm release has zero verified event-level clusters.",
-        "- No production dataset-backed SFT/RL model checkpoint exists.",
-        f"- Verified MDS gate: `{gate['status']}`.",
+        "- MARL-MDS has no trained checkpoint.",
+        f"- Verified MDS gate: `{gate['status']}` ({gate['dataset']}).",
+        f"- Locally loadable baseline checkpoints: "
+        f"{sum(bool(item['loads']) for item in model_status)}/{len(model_status) - 1}.",
         f"- Torch: `{runtime['torch_installed']}`; Transformers: `{runtime['transformers_installed']}`.",
-        f"- GPU: `{runtime['gpu_model'] or 'not available or not detected'}`.",
-        "- CNN/DailyMail and Newsroom are not present with verified local splits.",
+        f"- Execution device: `{runtime['device']}`; GPU: "
+        f"`{runtime['gpu_model'] or 'unavailable'}`.",
+        f"- Contamination detected: `{contamination_report['contamination_detected']}`.",
+        "",
+        "## Measured baseline results",
+        "",
+        "| Model | Status | N | ROUGE-1 F1 | ROUGE-2 F1 | ROUGE-L F1 | Truncated inputs |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for item in measured:
+        metrics = item.get("metrics") or {}
+        lines.append(
+            f"| {item['model']} | {item['status']} | {item['processed']} | "
+            f"{metrics.get('rouge1_f1', '')} | {metrics.get('rouge2_f1', '')} | "
+            f"{metrics.get('rougeL_f1', '')} | {item.get('input_truncated_examples', '')} |"
+        )
+    lines.extend([
+        "",
+        "Unavailable checkpoints and failed models retain explicit reasons in "
+        "`benchmark_report.json`; MARL-MDS and ablations remain unmeasured.",
         "",
         "## Dataset characteristics",
         "",
@@ -150,10 +309,15 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
         "",
         "## Scientific integrity",
         "",
-        "All prediction, metric, table, chart, ablation, and significance values remain "
-        "unmeasured. No fabricated baseline checkpoints or experimental scores are reported.",
+        (
+            "The measured smoke metrics cover only the bounded examples and must not "
+            "be presented as full test-set or thesis benchmark results."
+            if results_measured else
+            "All prediction, metric, table, chart, ablation, and significance values remain "
+            "unmeasured. No fabricated baseline checkpoints or experimental scores are reported."
+        ),
         "",
-    ]
+    ])
     (output_dir / "benchmark_report.md").write_text(
         "\n".join(lines), encoding="utf-8"
     )
@@ -162,27 +326,102 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--newsumm-test", type=Path, default=Path("data/splits/test.jsonl"))
-    parser.add_argument("--train", type=Path, default=Path("data/splits/train.jsonl"))
-    parser.add_argument("--validation", type=Path, default=Path("data/splits/validation.jsonl"))
-    parser.add_argument("--manifest", type=Path, default=Path("data/splits/dataset_manifest.json"))
-    parser.add_argument("--output-dir", type=Path, default=Path("reports"))
+    parser.add_argument("--test", "--newsumm-test", dest="test_path", type=Path,
+                        default=Path("data/multinews/test.jsonl"))
+    parser.add_argument("--train", type=Path, default=Path("data/multinews/train.jsonl"))
+    parser.add_argument("--validation", type=Path, default=Path("data/multinews/validation.jsonl"))
+    parser.add_argument("--manifest", type=Path,
+                        default=Path("data/multinews/dataset_manifest.json"))
+    parser.add_argument("--output-dir", type=Path, default=Path("reports/multinews"))
     parser.add_argument("--tables-dir", type=Path, default=Path("outputs/tables"))
+    parser.add_argument("--execute", action="store_true",
+                        help="Run bounded local baseline inference; requires --limit.")
+    parser.add_argument("--limit", type=int,
+                        help="Maximum held-out examples per locally loadable baseline.")
     args = parser.parse_args()
-    gate = validate_newsumm_test_gate(args.newsumm_test, args.manifest)
-    dataset = dataset_characteristics(args.newsumm_test)
-    write_model_configs(args.tables_dir / "model_configurations.csv")
+    if args.execute and (args.limit is None or args.limit <= 0):
+        parser.error("--execute requires a positive --limit.")
+    gate = validate_newsumm_test_gate(args.test_path, args.manifest)
+    dataset = dataset_characteristics(args.test_path)
+    model_status = [validate_checkpoint(spec) for spec in MODEL_SPECS.values()]
+    write_model_configs(args.tables_dir / "model_configurations.csv", model_status)
     contamination_report = contamination(
         args.train,
         args.validation,
-        args.newsumm_test,
+        args.test_path,
     )
-    write_manifest(args.output_dir / "reproducibility_report.json")
+    evaluation_results = []
+    if args.execute:
+        status_by_model = {
+            entry["model"]: entry for entry in model_status
+        }
+        for spec in MODEL_SPECS.values():
+            checkpoint_status = status_by_model[spec.model_id]
+            if not checkpoint_status["loads"]:
+                evaluation_results.append({
+                    "model": spec.model_id,
+                    "checkpoint": spec.checkpoint,
+                    "revision": spec.hub_revision,
+                    "status": "skipped",
+                    "processed": 0,
+                    "attempted": 0,
+                    "failed": 0,
+                    "metrics": None,
+                    "reason": checkpoint_status["reason"],
+                })
+                continue
+            try:
+                evaluation_results.append(
+                    evaluate_local_baseline(
+                        spec, args.test_path, args.output_dir, args.limit
+                    )
+                )
+            except (ImportError, OSError, RuntimeError, ValueError) as exc:
+                evaluation_results.append({
+                    "model": spec.model_id,
+                    "checkpoint": spec.checkpoint,
+                    "revision": spec.hub_revision,
+                    "status": "failed",
+                    "processed": 0,
+                    "attempted": 0,
+                    "failed": 0,
+                    "metrics": None,
+                    "reason": f"{type(exc).__name__}: {exc}",
+                })
+        results_path = args.tables_dir / "baseline_results.csv"
+        results_path.parent.mkdir(parents=True, exist_ok=True)
+        with results_path.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=[
+                "model", "checkpoint", "revision", "status", "attempted",
+                "processed", "failed", "input_truncated_examples",
+                "mean_latency_seconds", "rouge1_f1", "rouge2_f1",
+                "rougeL_f1", "reason",
+            ])
+            writer.writeheader()
+            for item in evaluation_results:
+                metrics = item.get("metrics") or {}
+                writer.writerow({
+                    **{key: item.get(key) for key in (
+                        "model", "checkpoint", "revision", "status",
+                        "attempted", "processed", "failed",
+                        "input_truncated_examples", "mean_latency_seconds", "reason",
+                    )},
+                    "rouge1_f1": metrics.get("rouge1_f1"),
+                    "rouge2_f1": metrics.get("rouge2_f1"),
+                    "rougeL_f1": metrics.get("rougeL_f1"),
+                })
+    write_manifest(
+        args.output_dir / "reproducibility_report.json",
+        dataset_manifest_path=args.manifest,
+        test_path=args.test_path,
+        experiment_executed=bool(evaluation_results),
+    )
     report = write_blocked_report(
-        args.output_dir, gate, dataset, contamination_report
+        args.output_dir, gate, dataset, contamination_report, model_status,
+        evaluation_results or None,
     )
     print(json.dumps(report, indent=2))
-    return 2
+    return 0 if report["results_measured"] else 2
 
 
 if __name__ == "__main__":

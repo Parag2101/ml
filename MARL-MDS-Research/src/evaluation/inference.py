@@ -66,6 +66,21 @@ def validate_newsumm_test_gate(test_path: Path, manifest_path: Path) -> dict[str
                     "reason": "Verified-MDS manifest was found, but a test row has fewer than two documents.",
                     "test_used_for_model_selection": False,
                 }
+        if not row_count or wrong_split or missing_references:
+            return {
+                "status": "blocked",
+                "dataset": manifest.get("source", "verified MDS"),
+                "test_examples": row_count,
+                "documents_per_example": document_count / max(row_count, 1),
+                "wrong_split_rows": wrong_split,
+                "missing_reference_rows": missing_references,
+                "mds_evaluation_valid": False,
+                "reason": (
+                    "Verified-MDS test split is empty, contains rows assigned to "
+                    "another split, or has missing references."
+                ),
+                "test_used_for_model_selection": False,
+            }
         return {
             "status": "eligible",
             "dataset": manifest.get("source", "verified MDS"),

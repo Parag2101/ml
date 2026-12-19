@@ -55,6 +55,29 @@ def test_newsumm_gate_refuses_claimed_cluster_ground_truth(tmp_path):
         validate_newsumm_test_gate(test, manifest)
 
 
+def test_verified_mds_gate_rejects_wrong_split_and_missing_reference(tmp_path):
+    test = tmp_path / "test.jsonl"
+    test.write_text(json.dumps({
+        "example_id": "1",
+        "cluster_id": "event-1",
+        "cluster_ground_truth": True,
+        "documents": [{"text": "Article one"}, {"text": "Article two"}],
+        "split": "validation",
+    }) + "\n", encoding="utf-8")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "strict_group_disjoint": True,
+        "source": "verified MDS",
+    }), encoding="utf-8")
+
+    result = validate_newsumm_test_gate(test, manifest)
+
+    assert result["status"] == "blocked"
+    assert result["mds_evaluation_valid"] is False
+    assert result["wrong_split_rows"] == 1
+    assert result["missing_reference_rows"] == 1
+
+
 def test_inference_recorder_limits_attempts_and_reports_truncation(tmp_path):
     examples = iter([
         {"example_id": "fail", "documents": [], "reference_summary": "Reference"},
@@ -98,6 +121,14 @@ def test_exact_rouge_is_measured():
     assert score["rouge2_f1"] == 1.0
     assert score["rougeL_f1"] == 1.0
     assert score["rougeLsum_f1"] == 1.0
+
+
+def test_rouge_lsum_overlap_does_not_double_count_repeated_tokens():
+    score = rouge_score("same same. same same.", "same")
+
+    assert 0.0 <= score["rougeLsum_p"] <= 1.0
+    assert 0.0 <= score["rougeLsum_r"] <= 1.0
+    assert 0.0 <= score["rougeLsum_f1"] <= 1.0
 
 
 def test_quality_metrics_handle_empty_and_repeated_text():

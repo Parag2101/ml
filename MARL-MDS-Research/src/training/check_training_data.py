@@ -11,9 +11,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from training.environment_info import training_environment
 from training.jsonl_dataset import DatasetGateError, scan_jsonl
+from evaluation.contamination import contamination
 
 
-def audit_splits(train_path: Path, validation_path: Path, output_dir: Path) -> dict[str, Any]:
+def audit_splits(train_path: Path, validation_path: Path, output_dir: Path,
+                 test_path: Path | None = None) -> dict[str, Any]:
     result: dict[str, Any] = {
         "training_started": False,
         "status": "eligible",
@@ -38,6 +40,24 @@ def audit_splits(train_path: Path, validation_path: Path, output_dir: Path) -> d
                 }
                 if mode == "mds":
                     result["status"] = "blocked"
+    if test_path is not None:
+        result["contamination"] = {
+            "test_path": str(test_path),
+            "status": "eligible",
+        }
+        try:
+            overlap = contamination(train_path, validation_path, test_path)
+        except (OSError, json.JSONDecodeError) as exc:
+            result["contamination"].update({
+                "status": "blocked",
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+            result["status"] = "blocked"
+        else:
+            result["contamination"].update(overlap)
+            if overlap["contamination_detected"]:
+                result["contamination"]["status"] = "blocked"
+                result["status"] = "blocked"
     output_dir.mkdir(parents=True, exist_ok=True)
     json_path = output_dir / "training_gate.json"
     json_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
@@ -77,17 +97,36 @@ def audit_splits(train_path: Path, validation_path: Path, output_dir: Path) -> d
         "`cluster_ground_truth: true` are admitted. This scan does not infer clusters.",
         "",
     ])
+    if test_path is not None:
+        contamination_result = result["contamination"]
+        lines.extend([
+            "## Split contamination",
+            "",
+            f"- **Gate:** {contamination_result['status']}",
+            f"- **Test split:** `{test_path}`",
+        ])
+        if "error" in contamination_result:
+            lines.append(f"- **Scan error:** `{contamination_result['error']}`")
+        else:
+            lines.extend([
+                f"- Train/test overlap: {contamination_result['train_test_overlap']}",
+                f"- Validation/test overlap: {contamination_result['validation_test_overlap']}",
+                f"- Train/validation overlap: {contamination_result['train_validation_overlap']}",
+                f"- Contamination detected: `{contamination_result['contamination_detected']}`",
+            ])
+        lines.append("")
     markdown_path.write_text("\n".join(lines), encoding="utf-8")
     return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--train", type=Path, default=Path("data/splits/train.jsonl"))
-    parser.add_argument("--validation", type=Path, default=Path("data/splits/validation.jsonl"))
+    parser.add_argument("--train", type=Path, default=Path("data/multinews/train.jsonl"))
+    parser.add_argument("--validation", type=Path, default=Path("data/multinews/validation.jsonl"))
+    parser.add_argument("--test", type=Path, default=Path("data/multinews/test.jsonl"))
     parser.add_argument("--output-dir", type=Path, default=Path("reports"))
     args = parser.parse_args()
-    result = audit_splits(args.train, args.validation, args.output_dir)
+    result = audit_splits(args.train, args.validation, args.output_dir, args.test)
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "eligible" else 2
 

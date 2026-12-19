@@ -27,13 +27,14 @@ def main() -> int:
     parser.add_argument("--agent-factory", required=True,
                         help="Callable returning (MultiAgentTrainer, episode_count, device)")
     parser.add_argument("--config", type=Path, default=Path("configs/training_marl.yaml"))
-    parser.add_argument("--train", type=Path, default=Path("data/splits/train.jsonl"))
-    parser.add_argument("--validation", type=Path, default=Path("data/splits/validation.jsonl"))
+    parser.add_argument("--train", type=Path, default=Path("data/multinews/train.jsonl"))
+    parser.add_argument("--validation", type=Path, default=Path("data/multinews/validation.jsonl"))
+    parser.add_argument("--test", type=Path, default=Path("data/multinews/test.jsonl"))
     parser.add_argument("--report-dir", type=Path, default=Path("reports"))
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
-    gate = audit_splits(args.train, args.validation, args.report_dir)
+    gate = audit_splits(args.train, args.validation, args.report_dir, args.test)
     if gate["status"] != "eligible":
         parser.exit(2, "MARL training blocked: no verified MDS-eligible split. "
                        f"See {args.report_dir / 'training_gate.md'}.\n")

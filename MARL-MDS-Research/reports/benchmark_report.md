@@ -1,5 +1,10 @@
 # Benchmark evaluation report
 
+**Scope:** Historical NewsSumm-only gate snapshot. For the current prepared
+Multi-News structural gate, see
+`reports/evidence/data_integrity_2026-12-20/training_gate.json`. This report's
+NewsSumm finding does not describe the separate `data/multinews/` files.
+
 **Status:** blocked
 
 ## Execution decision

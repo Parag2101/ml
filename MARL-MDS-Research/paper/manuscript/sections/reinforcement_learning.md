@@ -13,4 +13,5 @@ It refuses to compute a combined reward if a required component is missing.
 Thus no weight combination is presented as an observed experimental result.
 
 No RL checkpoint exists, no epoch or episode was completed, and the
-training gate is blocked by zero verified MDS examples.
+training gate has not led to training. Prepared Multi-News data passes
+structural checks, but source provenance is not independently verified.

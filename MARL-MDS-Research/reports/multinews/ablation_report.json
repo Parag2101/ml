@@ -1,7 +1,7 @@
 {
   "status": "blocked",
   "experiment_executed": false,
-  "reason": "No verified MDS clusters, measured reward evaluators, or trained checkpoints.",
+  "reason": "No trained checkpoints or measured reward evaluators. The prepared Multi-News split passes structural and exact-overlap gates, but upstream provenance was not independently reverified.",
   "configurations": [
     {
       "name": "complete_marl_mds",

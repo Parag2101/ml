@@ -30,4 +30,4 @@ On CPU, a synthetic PPO batch updated the policy actor head (L1 parameter delta 
 
 ## Status
 
-**RL learning: not validated.** The token-level sign defect is corrected, generic trainer/checkpoint behavior has been smoke-tested on a synthetic environment, and a synthetic policy step changes weights. MARL-MDS training, policy integration, and scientific effectiveness remain unproven and blocked by zero eligible MDS examples.
+**RL learning: not validated.** The token-level sign defect is corrected, generic trainer/checkpoint behavior has been smoke-tested on a synthetic environment, and a synthetic policy step changes weights. The prepared Multi-News data passes structural and exact-overlap gates, but upstream provenance is not independently verified. MARL-MDS training, policy integration, and scientific effectiveness remain unproven; no production training was run.

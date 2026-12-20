@@ -17,11 +17,11 @@ builders, audit evidence, and tests.
 | Offline CPU inference | Working; deterministic extractive fallback is available without optional ML packages |
 | Optional pretrained inference | Supported for BART/PEGASUS/T5-compatible encoder-decoder backbones |
 | Three-agent architecture | Modular A1/A2/A3 implementation and A1 -> A2 -> A3 orchestration |
-| Tests | `55/55` tests pass |
+| Tests | `62/62` tests pass in the 2026-12-20 re-audit |
 | Audit and evidence pipeline | Working; canonical evidence is under `reports/evidence/pilot/` and `reports/` |
-| Multi-News MDS data | Verified local event clusters; 41,417 train / 5,240 validation / 5,262 test; zero detected split overlap |
+| Multi-News MDS data | 41,417 train / 5,240 validation / 5,262 test rows pass the schema and exact-overlap gate; raw upstream files are absent, so source provenance was not independently reverified |
 | SFT/MARL training | Not started; no trained MARL-MDS checkpoint or measured dataset-backed RL result |
-| Baseline evaluation | Not yet measured; local checkpoint availability is probed, missing models retain explicit reasons |
+| Baseline evaluation | No full comparative run; a one-example BART smoke was measured separately, and full-test scores are `NOT RUN` |
 
 ## Directory map
 
@@ -94,9 +94,10 @@ python -m pip install -r requirements-publication.txt
 python -m pytest -q
 ```
 
-The repository's final 55/55 test result is recorded in
-[reports/test_results.json](reports/test_results.json). Test execution logs are in
-[reports/execution_logs/pytest_20261208.md](reports/execution_logs/pytest_20261208.md).
+The 2026-12-20 `62/62` test result is recorded in
+[reports/evidence/data_integrity_2026-12-20/pytest_summary.json](reports/evidence/data_integrity_2026-12-20/pytest_summary.json).
+The current gate/smoke evidence is under
+[reports/evidence/data_integrity_2026-12-20/](reports/evidence/data_integrity_2026-12-20/).
 
 ## Run single-document offline inference
 
@@ -134,10 +135,13 @@ python src/training/check_training_data.py `
   --output-dir reports/multinews
 ```
 
-The gate requires usable verified cluster rows and zero held-out split overlap.
-The checked-in Multi-News manifest and JSONL files contain 5,262 test rows;
-references to 5,594 are stale. Training remains `training_started=false` until an
-actual run produces its own result artifacts. Gate files are written to:
+The gate requires usable cluster rows and zero held-out exact ID, cluster, and
+document-text overlap. The checked-in Multi-News JSONL files pass this schema and
+overlap check; the upstream source files used to generate them are not present in
+`data/raw/`, so the gate does not independently establish upstream provenance.
+The files contain 5,262 test rows; references to 5,594 are stale. Training remains
+`training_started=false` until an actual run produces its own result artifacts.
+Gate files are written to:
 
 - [reports/multinews/training_gate.json](reports/multinews/training_gate.json)
 - [reports/multinews/training_gate.md](reports/multinews/training_gate.md)
@@ -166,6 +170,10 @@ duplicate analysis, split status, and data limitation reports are documented in
 [docs/evaluation.md](docs/evaluation.md),
 [reports/04_dataset_audit.md](reports/04_dataset_audit.md), and
 [reports/11_training_readiness_followup.md](reports/11_training_readiness_followup.md).
+The Multi-News preparation script writes source-row/document exclusions to
+`excluded_rows.jsonl` with reason counts in its manifest. The currently checked-in
+prepared files predate that log, and their upstream source files are unavailable
+locally, so historical excluded-row identities cannot be reconstructed here.
 
 ## Canonical report selection
 

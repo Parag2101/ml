@@ -14,7 +14,10 @@ This submission contains a modular prototype with:
 ## What is not claimed
 
 - The local NewsSumm data is single-document and has no verified event clusters.
-- MDS training is blocked; there is no durable MDS/SFT checkpoint.
+- The prepared Multi-News splits pass the current MDS schema and exact-overlap
+  gates, but the upstream source files are absent and their provenance has not been
+  independently reverified.
+- MDS training has not been run; there is no durable MDS/SFT checkpoint.
 - RL utilities exist, but the three inference agents are not end-to-end trainable in
   the submitted prototype.
 - `rl_trained=false` is the current inference status.

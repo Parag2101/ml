@@ -27,5 +27,19 @@
   "psutil": null,
   "reportlab": false,
   "pdf_cli_converter": false,
-  "nvidia_smi_available": false
+  "nvidia_smi_available": false,
+  "re_audit_2026_12_20": {
+    "source": "reports/evidence/data_integrity_2026-12-20/training_gate.json",
+    "python_version": "3.12.10",
+    "torch_version": "2.15.0+cpu",
+    "transformers_installed": true,
+    "nvidia_smi_available": false,
+    "cuda_build": null,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "device": "cpu",
+    "gpu_memory_bytes": null,
+    "gpu_memory_status": "Not measurable without a CUDA device."
+  }
 }

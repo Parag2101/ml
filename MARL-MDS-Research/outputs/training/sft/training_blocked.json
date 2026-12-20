@@ -1,20 +1,27 @@
+
 {
-  "status": "blocked",
+  "status": "superseded",
+  "historical_status": "blocked",
   "mode": "mds",
   "training_started": false,
+  "historical_note": "This artifact records a stale NewsSumm scan of data/splits and is not the active Multi-News eligibility result.",
+  "archived_original": "reports/archive/training_blocked_pre_audit_20261220.json",
+  "active_data_gate": "reports/evidence/data_integrity_2026-12-20/training_gate.json",
+  "active_gate_status": "eligible",
+  "current_training_status": "not_run",
   "training_progress": {
     "epochs_completed": 0,
     "episodes_completed": 0,
     "fraction_of_training_completed": 0.0
   },
-  "execution_environment": {
+  "historical_execution_environment": {
     "python_version": "3.12.10",
     "torch_installed": false,
     "transformers_installed": false,
     "nvidia_smi_available": false,
     "gpu_status": "not verified; torch and nvidia-smi are unavailable"
   },
-  "splits": {
+  "historical_splits": {
     "train": {
       "error": "No usable mds examples in data\\splits\\train.jsonl; observed 279549 rows, exclusions={'not_multi_document': 279529, 'invalid_document': 17, 'missing_reference_summary': 3}. No training was started.",
       "scan": {

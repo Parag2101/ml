@@ -1,5 +1,5 @@
 {
-  "audit_date": "2026-12-08",
+  "audit_date": "2026-12-20",
   "commands": [
     {
       "command": "python -m pytest -q",
@@ -70,12 +70,23 @@
       "test_rows": 34553,
       "test_documents_per_example": 1.0,
       "test_rows_missing_reference": 1
+    },
+    {
+      "command": "python -m pytest -q",
+      "cwd": "MARL-MDS-Research",
+      "result": "passed",
+      "passed": 62,
+      "failed": 0,
+      "duration_seconds": 143.33,
+      "date": "2026-12-20"
     }
   ],
   "follow_up_fixes": [
     "Corrected token-level PPO KL sampled penalty to current_logp - reference_logp.",
     "Made extractive fallback test independent of optional pretrained model availability.",
-    "Configured Pylance extraPaths to MARL-MDS-Research/src; import scan reports no unresolved project imports."
+    "Configured Pylance extraPaths to MARL-MDS-Research/src; import scan reports no unresolved project imports.",
+    "Added source-row and document-level exclusion logs to verified Multi-News preparation.",
+    "Re-audited the prepared Multi-News splits; schema and exact-overlap gates pass, but upstream source provenance remains unverified."
   ],
   "not_run": [
     "MDS training",

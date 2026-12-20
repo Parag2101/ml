@@ -1,4 +1,6 @@
 {
+  "report_scope": "Historical NewsSumm-only gate snapshot; it does not describe the current prepared Multi-News files.",
+  "current_multinews_gate": "reports/evidence/data_integrity_2026-12-20/training_gate.json",
   "status": "blocked",
   "benchmark_executed": false,
   "results_measured": false,

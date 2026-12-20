@@ -154,25 +154,28 @@ def evidence_manifest() -> str:
 |---|---|---|
 | NewsSumm release is 348,766 rows with 348,760 non-empty summaries | `reports/data_audit.md`; `reports/data_audit.json` | Measured |
 | NewsSumm has no explicit event/cluster identifiers or verified MDS clusters | `reports/cluster_validation.md`; `reports/mds_suitability.md` | Measured |
-| NewsSumm test fallback has 34,553 rows and one document per row | `reports/benchmark_report.json`; `src/evaluation/run_evaluation.py` | Measured |
-| Test split has exact train/test overlap 13 and validation/test overlap 2 | `reports/benchmark_report.json` | Measured |
+| NewsSumm split is single-document and unsuitable for MDS; historical generated row counts vary | `reports/04_dataset_audit.md`; `reports/cluster_validation.md` | Measured limitation |
+| Historical NewsSumm split scan found 13 train/test, 2 validation/test and 8 train/validation intersecting keys | `reports/04_dataset_audit.md` | Historical |
 | Agent 3 ran no training and produced no SFT/RL checkpoint | `reports/training_gate.md`; `outputs/training/sft/training_blocked.json` | Measured |
-| PyTorch and Transformers are unavailable | `reports/training_gate.md`; `reports/reproducibility_report.json` | Measured |
+| Prepared Multi-News files pass the structural and exact-overlap gate; upstream provenance is not independently verified | `data/multinews/dataset_manifest.json`; `reports/evidence/data_integrity_2026-12-20/training_gate.json` | Measured structural gate |
+| Prepared Multi-News exact train/validation, train/test and validation/test overlap is zero | `reports/evidence/data_integrity_2026-12-20/training_gate.json` | Measured |
+| PyTorch and Transformers are installed; CUDA is unavailable and CPU is selected | `reports/evidence/data_integrity_2026-12-20/training_gate.json` | Measured |
 | A1 is a deterministic budgeted packing baseline with actor-critic-compatible actions | `src/agents/hamilton_packing/selection_policy.py`; `docs/mathematical_formulation.md` | Implemented |
 | A2 uses cross-document attention, exact entity alignment and unresolved contradiction candidates | `src/agents/cross_document/`; `docs/mathematical_formulation.md` | Implemented |
 | A3 has an optional pretrained backbone and explicit extractive fallback | `src/agents/faithful_generator/`; `outputs/pilot/run_manifest.json` | Implemented |
 | PPO, REINFORCE, actor-critic and GAE interfaces exist but received no real data | `src/reinforcement_learning/`; `reports/training_gate.md` | Implemented but unexecuted |
 | Reward weights are 0.30 ROUGE, 0.20 semantic, 0.25 factuality, 0.15 coverage, 0.05 redundancy and 0.05 length | `src/rewards/combined_reward.py` | Implemented as an interface/config; not measured |
-| Baseline checkpoints are candidates only; no local load or parameter count was verified | `configs/evaluation/baselines.yaml`; `outputs/tables/model_configurations.csv` | Blocked |
-| No ROUGE, BERTScore, factuality, coverage, ablation or significance experimental values | `reports/benchmark_report.json`; `reports/ablation_report.json`; `reports/statistical_analysis.md` | Blocked |
+| One BART smoke prediction has a measured ROUGE score; no full-test baseline comparison was run | `reports/multinews/benchmark_report.json`; `reports/baseline_results.csv` | Pilot only; full-test Not Run |
+| BERTScore, source-grounded factuality, paired bootstrap, multiple-comparison correction and ablations were not run | `reports/baseline_results.csv`; `reports/ablation_results.csv`; `reports/statistical_analysis.md` | Not Run |
 | Human evaluation remains pending | `src/evaluation/human_evaluation/annotation_protocol.md` | Pending |
 
 ## Claim boundary
 
 Implementation status and experimental status are deliberately separated.
 Architecture and interfaces are supported by source code. Experimental
-performance is supported only by measured run artifacts; none exists for
-MARL-MDS or its six baselines.
+performance is supported only by measured run artifacts. There is no full-test
+MARL-MDS result or comparative baseline result; the one-example BART smoke is not
+a benchmark.
 """
 
 
@@ -185,17 +188,16 @@ multi-document abstractive summarization with a Hamilton Packing Agent,
 a cross-document aggregation Agent and a Faithful Generator Agent.
 The repository implements deterministic evidence packing, exact entity
 alignment, cross-document attention, fallback generation, PPO/REINFORCE
-actor-critic interfaces, reward components and strict data gates. The
-released NewsSumm workbook contains article-summary pairs rather than
-verified event clusters: the audit found 348,766 rows, no explicit cluster
-field and zero verified multi-document clusters. Agent 3 therefore trained
-no model, and Agent 4 could not execute the baseline or MARL-MDS benchmark.
-The measured test fallback contains 34,553 rows, with one document per
-example. Exact train/test overlap was 13 and validation/test overlap was
-2. Consequently, no claim of improved ROUGE, factuality, coverage,
-coherence or efficiency is made. The principal contribution of the present
-work is a reproducible, evidence-preserving architecture and integrity gate,
-not an experimentally established MARL-MDS performance advantage.
+actor-critic interfaces, reward components and data gates. NewsSumm is a
+single-document dataset without verified event clusters. Separate prepared
+Multi-News JSONL files contain 41,417 train, 5,240 validation and 5,262 test
+rows and pass structural and exact-overlap checks; however, their upstream
+source files are absent, so provenance was not independently reverified.
+No production SFT/RL training or full-test comparison was run. One BART
+test-example smoke prediction and ROUGE scores are saved, but are not a
+benchmark. No claim of improved quality, factuality or efficiency is made.
+The work is an architecture and integrity-gate prototype, not an
+experimentally established MARL-MDS system.
 
 **Keywords:** multi-document summarization; reinforcement learning;
 multi-agent learning; factual consistency; evidence alignment;
@@ -213,8 +215,10 @@ retain provenance and produce a coherent abstractive summary.
 
 NewsSumm is suitable for article-summary experimentation only as released.
 It contains no verified event identifiers or cluster-level reference
-summaries. This distinction prevents the repository from manufacturing an
-MDS benchmark.
+summaries. Separate prepared Multi-News JSONL files pass the local
+multi-document schema and exact-overlap gates, but upstream source files
+are absent and provenance was not independently reverified. Neither dataset
+status is treated as evidence of trained-model quality.
 
 ## 1.3 Research objectives
 
@@ -228,7 +232,7 @@ fusion, faithful generation and cooperative policy optimization.
 
 The implemented contributions are:
 
-1. a strict verified-cluster training gate;
+1. a structural multi-document eligibility and split-contamination gate;
 2. deterministic, provenance-preserving A1 packing;
 3. exact cross-document entity and temporal alignment;
 4. optional generator fallback with explicit limitations;
@@ -335,38 +339,44 @@ It refuses to compute a combined reward if a required component is missing.
 Thus no weight combination is presented as an observed experimental result.
 
 No RL checkpoint exists, no epoch or episode was completed, and the
-training gate is blocked by zero verified MDS examples.""",
+training gate has not led to training. Prepared Multi-News data passes
+structural checks, but source provenance is not independently verified.""",
         "experimental_setup.md": """# 6. Experimental Setup
 
 ## 6.1 NewsSumm
 
-Agent 1 found 348,766 workbook rows and no verified event clusters.
-Agent 4 measured 34,553 test rows, one document per row, 343.065551
-average source words and 98.245681 average reference words. Exact
-train/test overlap is 13 and validation/test overlap is 2.
+NewsSumm contains 348,766 workbook rows and no verified event clusters.
+Its records are single-document; it is not used as MDS data.
 
-## 6.2 External datasets
+## 6.2 Prepared Multi-News files
 
-CNN/DailyMail, Newsroom and Multi-News were not locally available as
-verified official splits. Their status remains `not_accessed`.
+The checked-in prepared files contain 41,417 train, 5,240 validation and
+5,262 test rows. All train and validation rows pass the MDS schema gate;
+exact overlap counts are zero for train/validation, train/test and
+validation/test. The manifest identifies Hugging Face
+`alexfabbri/multi_news`, but upstream files needed to reproduce this
+preparation are absent. Provenance has not been independently reverified.
+No training was run.
 
 ## 6.3 Baselines
 
 Candidate baselines are BART, PEGASUS, T5, LED, PRIMERA and
 BigBird-Pegasus. Checkpoint names and context limits are recorded in
-`outputs/tables/model_configurations.csv`, but parameter counts and loads
-remain unverified.
+`outputs/tables/model_configurations.csv`. A single BART smoke prediction
+was measured; no full-test comparison was run and full-test score cells
+remain `NOT RUN`.
 
 ## 6.4 Hardware
 
-Python 3.12.10 was used. PyTorch and Transformers were not installed,
-and no NVIDIA GPU was detected. No fair inference benchmark can be
-claimed under these conditions.""",
+Python 3.12.10, PyTorch 2.15.0+cpu and Transformers were available.
+CUDA was unavailable and execution used CPU; GPU memory and GPU throughput
+were not measured.""",
         "evaluation_metrics.md": """# 7. Evaluation Metrics
 
 ROUGE-n precision, recall and F1 and ROUGE-L are implemented over
 case-folded word tokens. BERTScore and embedding similarity are optional
-and remain unavailable without packages and model validation.
+and were not measured in the current run. The BERTScore package is installed,
+but no BERTScore evaluation was executed.
 Factuality, entity, event, key-fact and numerical-fact coverage require
 validated evaluator implementations. Coherence, redundancy, repetition,
 compression ratio and readability are clearly defined proxies and are not
@@ -377,28 +387,29 @@ permutation testing, Holm-Bonferroni correction and paired Cohen's dz.
 No p-value or confidence interval is reported without aligned predictions.""",
         "results.md": """# 8. Results
 
-No model benchmark was executed. The reported results are therefore
-dataset and infrastructure measurements only:
+No full-test model benchmark was executed. One BART test-example smoke
+prediction is recorded separately and must not be interpreted as a
+comparative result.
 
-| Item | Measured result |
-|---|---:|
-| NewsSumm test examples | 34,553 |
-| Documents per test example | 1.0 |
-| Average source words | 343.065551 |
-| Average reference words | 98.245681 |
-| Train/test exact overlap | 13 |
-| Validation/test exact overlap | 2 |
-| Verified MDS clusters | 0 |
-| Completed RL episodes | 0 |
+| Item | Result |
+|---|---|
+| Prepared Multi-News rows (train/validation/test) | 41,417 / 5,240 / 5,262 |
+| Multi-News schema gate | Eligible; upstream provenance not independently reverified |
+| Exact train/validation, train/test, validation/test overlap | 0 / 0 / 0 |
+| Production SFT/RL training and checkpoints | NOT RUN / none |
+| BART smoke, N=1, ROUGE-1/2/L F1 | 0.2315 / 0.0583 / 0.1158 |
+| BART smoke latency / input truncated | 25.13 s / yes |
+| Full-test baseline comparison, BERTScore, factuality, ablations and significance | NOT RUN |
 
-No Main ROUGE, semantic, factuality, coverage, coherence, efficiency,
-ablation or significance result should be inferred.""",
+The pilot prediction is saved in `reports/multinews/predictions/bart.jsonl`;
+its source is `reports/multinews/benchmark_report.json`. No quality or
+generalization claim should be inferred from this one example.""",
         "ablation_study.md": """# 9. Ablation Study
 
 Ablation configurations for A1, A2, A3, RL, factuality, coverage,
 redundancy, KL and independent agents are specified, but no controlled
-retraining was performed. The ablation report is blocked and contains
-no performance values.""",
+retraining was performed. All ablations are `NOT RUN`; no performance
+values are reported.""",
         "statistical_analysis.md": """# 10. Statistical Analysis
 
 Paired bootstrap, permutation, Holm-Bonferroni and paired Cohen's dz
@@ -407,9 +418,9 @@ until every model produces predictions on exactly the same valid test
 examples.""",
         "qualitative_analysis.md": """# 11. Qualitative Analysis
 
-No model predictions are available. Qualitative examples would require
-a valid MDS test cluster and seven measured summaries. The repository
-does not fabricate examples or favorably selected cases.""",
+One BART test-example prediction is saved as a smoke artifact; there is no
+full prediction set or multi-model qualitative comparison. The repository
+does not present this example as a benchmark.""",
         "discussion.md": """# 12. Discussion
 
 The strongest defensible result is that a mature-looking MDS pipeline
@@ -417,9 +428,10 @@ cannot be treated as experimentally established on NewsSumm. The
 architecture separation of packing, aggregation and generation is
 engineered and testable, but no cooperative-RL benefit was demonstrated.
 
-The contamination detector also found exact overlap across split pairs.
-Before future evaluation, split generation must be refreshed and
-near-duplicate detection should be added.""",
+The current prepared Multi-News scan found zero exact overlap across split
+pairs, while independent upstream provenance and near-duplicate leakage
+remain unverified. Historical NewsSumm overlap findings apply only to that
+single-document dataset.""",
         "limitations.md": """# 13. Limitations
 
 - The NewsSumm release lacks verified MDS clusters.

@@ -5,17 +5,16 @@ multi-document abstractive summarization with a Hamilton Packing Agent,
 a cross-document aggregation Agent and a Faithful Generator Agent.
 The repository implements deterministic evidence packing, exact entity
 alignment, cross-document attention, fallback generation, PPO/REINFORCE
-actor-critic interfaces, reward components and strict data gates. The
-released NewsSumm workbook contains article-summary pairs rather than
-verified event clusters: the audit found 348,766 rows, no explicit cluster
-field and zero verified multi-document clusters. Agent 3 therefore trained
-no model, and Agent 4 could not execute the baseline or MARL-MDS benchmark.
-The measured test fallback contains 34,553 rows, with one document per
-example. Exact train/test overlap was 13 and validation/test overlap was
-2. Consequently, no claim of improved ROUGE, factuality, coverage,
-coherence or efficiency is made. The principal contribution of the present
-work is a reproducible, evidence-preserving architecture and integrity gate,
-not an experimentally established MARL-MDS performance advantage.
+actor-critic interfaces, reward components and data gates. NewsSumm is a
+single-document dataset without verified event clusters. Separate prepared
+Multi-News JSONL files contain 41,417 train, 5,240 validation and 5,262 test
+rows and pass structural and exact-overlap checks; however, their upstream
+source files are absent, so provenance was not independently reverified.
+No production SFT/RL training or full-test comparison was run. One BART
+test-example smoke prediction and ROUGE scores are saved, but are not a
+benchmark. No claim of improved quality, factuality or efficiency is made.
+The work is an architecture and integrity-gate prototype, not an
+experimentally established MARL-MDS system.
 
 **Keywords:** multi-document summarization; reinforcement learning;
 multi-agent learning; factual consistency; evidence alignment;

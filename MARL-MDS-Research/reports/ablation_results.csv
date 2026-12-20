@@ -1,10 +1,10 @@
-Experiment,Components_disabled,Training_status,Evaluation_status,Metrics,Status
-A0 complete model,None,NOT RUN,NOT RUN,,BLOCKED
-A1 SFT-only / no RL,RL,NOT RUN,NOT RUN,,BLOCKED
-A2 without A1,Hamilton Packing Agent,NOT RUN,NOT RUN,,BLOCKED
-A3 without A2,Cross-Document Aggregation Agent,NOT RUN,NOT RUN,,BLOCKED
-A4 without generator RL,Faithful Generator RL optimization,NOT RUN,NOT RUN,,BLOCKED
-A5 without factuality reward,Factuality reward,NOT RUN,NOT RUN,,BLOCKED
-A6 without coverage reward,Coverage reward,NOT RUN,NOT RUN,,BLOCKED
-A7 without redundancy penalty,Redundancy penalty,NOT RUN,NOT RUN,,BLOCKED
-A8 without shared reward,Shared reward coordination,NOT RUN,NOT RUN,,BLOCKED
+Experiment,Components_disabled,Training_status,Evaluation_status,Metrics,Status,Reason
+A0 complete model,None,NOT RUN,NOT RUN,,NOT RUN,No trained MARL-MDS checkpoint
+A1 SFT-only / no RL,RL,NOT RUN,NOT RUN,,NOT RUN,No SFT checkpoint
+A2 without A1,Hamilton Packing Agent,NOT RUN,NOT RUN,,NOT RUN,No controlled retraining or evaluation
+A3 without A2,Cross-Document Aggregation Agent,NOT RUN,NOT RUN,,NOT RUN,No controlled retraining or evaluation
+A4 without generator RL,Faithful Generator RL optimization,NOT RUN,NOT RUN,,NOT RUN,No integrated generator RL checkpoint
+A5 without factuality reward,Factuality reward,NOT RUN,NOT RUN,,NOT RUN,No measured factuality reward channel
+A6 without coverage reward,Coverage reward,NOT RUN,NOT RUN,,NOT RUN,No controlled retraining or evaluation
+A7 without redundancy penalty,Redundancy penalty,NOT RUN,NOT RUN,,NOT RUN,No controlled retraining or evaluation
+A8 without shared reward,Shared reward coordination,NOT RUN,NOT RUN,,NOT RUN,No controlled reward comparison

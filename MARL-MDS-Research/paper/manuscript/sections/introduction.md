@@ -11,8 +11,11 @@ retain provenance and produce a coherent abstractive summary.
 
 NewsSumm is suitable for article-summary experimentation only as released.
 It contains no verified event identifiers or cluster-level reference
-summaries. This distinction prevents the repository from manufacturing an
-MDS benchmark.
+summaries. Separate prepared Multi-News JSONL files are present and pass
+the local multi-document schema and exact-overlap gates, but the upstream
+source files are absent, so their provenance was not independently
+reverified. Neither dataset status is treated as evidence of trained-model
+quality.
 
 ## 1.3 Research objectives
 
@@ -26,7 +29,7 @@ fusion, faithful generation and cooperative policy optimization.
 
 The implemented contributions are:
 
-1. a strict verified-cluster training gate;
+1. a structural multi-document eligibility and split-contamination gate;
 2. deterministic, provenance-preserving A1 packing;
 3. exact cross-document entity and temporal alignment;
 4. optional generator fallback with explicit limitations;

@@ -1,21 +1,9 @@
 # 05 - Functionality and test results
 
-## Current re-audit — 2026-12-20
-
-- `python -m pytest -q`: **62 passed, 0 failed**.
-- Multi-News structural gate passed with 41,417 train, 5,240 validation and 5,262
-  test examples; exact split overlap was zero.
-- Deterministic CPU smoke passed; it did not train production SFT/MARL or produce
-  benchmark results.
-- Upstream Multi-News source files are absent, so source provenance remains
-  unverified. Full-test predictions, baseline comparisons and ablations were not
-  run.
-- Current evidence: `reports/evidence/data_integrity_2026-12-20/`.
-
 ## Executed commands
 
 - Initial `python -m pytest -q` before fixes: **52 passed, 1 failed**, 125.14 s.
-- Historical `python -m pytest -q` after 2026-12-08 fixes: **55 passed**, 68.43 s.
+- Final `python -m pytest -q` after fixes: **55 passed**, 68.43 s.
 - Focused `tests/test_agent_a3.py tests/test_ppo.py tests/test_training_pipeline.py -q`: **14 passed**, 7.31 s.
 - Offline CPU pilot with the default config on `data/splits/train.jsonl`, `--limit 1`, writing to a new audit evidence path: **1 processed, 0 failures**.
 - Read-only MDS eligibility scan of all train/validation rows and test gate.

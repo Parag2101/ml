@@ -1,20 +1,16 @@
 # Abstract
 
-This manuscript describes MARL-MDS, an integrated architecture for
-multi-document abstractive summarization with a Hamilton Packing Agent,
-a cross-document aggregation Agent and a Faithful Generator Agent.
-The repository implements deterministic evidence packing, exact entity
-alignment, cross-document attention, fallback generation, PPO/REINFORCE
-actor-critic interfaces, reward components and data gates. NewsSumm is a
-single-document dataset without verified event clusters. Separate prepared
-Multi-News JSONL files contain 41,417 train, 5,240 validation and 5,262 test
-rows and pass structural and exact-overlap checks; however, their upstream
-source files are absent, so provenance was not independently reverified.
-No production SFT/RL training or full-test comparison was run. One BART
-test-example smoke prediction and ROUGE scores are saved, but are not a
-benchmark. No claim of improved quality, factuality or efficiency is made.
-The work is an architecture and integrity-gate prototype, not an
-experimentally established MARL-MDS system.
+This paper audits MARL-MDS, a prototype comprising deterministic evidence
+packing, heuristic cross-document analysis, a generator interface, and
+training/evaluation utilities. NewsSumm is the roadmap-primary dataset;
+the checked-in workbook does not independently establish event clusters
+or cluster-level gold-summary linkage. Prepared Multi-News files are a
+separate active-checkout candidate with 41,417/5,240/5,262 train/validation/
+test rows and zero measured exact split overlap. Upstream provenance,
+licensing, cluster semantics, and gold linkage remain unverified, so the
+MDS gate blocks training and evaluation. No production SFT/RL run, trained
+MARL-MDS checkpoint, full baseline comparison, or ablation was completed.
+One BART example is pilot-only. No comparative performance claim is made.
 
 **Keywords:** multi-document summarization; reinforcement learning;
 multi-agent learning; factual consistency; evidence alignment;

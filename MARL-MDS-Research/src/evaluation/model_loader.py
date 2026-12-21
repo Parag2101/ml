@@ -45,6 +45,8 @@ def runtime_diagnostics() -> dict[str, Any]:
         "cuda_available": False,
         "gpu_count": 0,
         "device": "cpu",
+        "gpu_total_memory_bytes": None,
+        "execution_mode": "CPU-only",
     }
     if torch_available:
         import torch
@@ -56,6 +58,10 @@ def runtime_diagnostics() -> dict[str, Any]:
         if result["cuda_available"]:
             result["device"] = "cuda"
             result["gpu_model"] = torch.cuda.get_device_name(0)
+            result["gpu_total_memory_bytes"] = int(
+                torch.cuda.get_device_properties(0).total_memory
+            )
+            result["execution_mode"] = "GPU"
     return result
 
 
@@ -80,7 +86,12 @@ def model_configurations() -> list[dict[str, Any]]:
     return [asdict(spec) for spec in MODEL_SPECS.values()]
 
 
-def validate_checkpoint(spec: ModelSpec, local_files_only: bool = True) -> dict[str, Any]:
+def validate_checkpoint(
+    spec: ModelSpec,
+    local_files_only: bool = True,
+    *,
+    probe: bool = False,
+) -> dict[str, Any]:
     torch_available = importlib.util.find_spec("torch") is not None
     transformers_available = importlib.util.find_spec("transformers") is not None
     result = {
@@ -93,7 +104,7 @@ def validate_checkpoint(spec: ModelSpec, local_files_only: bool = True) -> dict[
         ),
         "architecture": spec.architecture,
         "context_limit": spec.context_limit,
-        "status": "blocked",
+        "status": "Not Run",
         "loads": False,
         "parameter_count": None,
         "task_adaptation": spec.task_adaptation,
@@ -105,9 +116,17 @@ def validate_checkpoint(spec: ModelSpec, local_files_only: bool = True) -> dict[
         ),
     }
     if spec.model_id == "MARL-MDS":
-        result["reason"] = "Agent 3 completed no training and saved no model checkpoint."
+        result["status"] = "Not Run"
+        result["reason"] = "No trained MARL-MDS checkpoint exists."
+        return result
+    if not probe:
+        result["reason"] = (
+            "Checkpoint loading was not requested; availability and parameter count "
+            "remain Not Run."
+        )
         return result
     if not torch_available or not transformers_available:
+        result["status"] = "blocked"
         return result
     try:
         model = load_checkpoint(
@@ -116,6 +135,7 @@ def validate_checkpoint(spec: ModelSpec, local_files_only: bool = True) -> dict[
             revision=spec.hub_revision,
         )
     except (ImportError, OSError, ValueError) as exc:
+        result["status"] = "blocked"
         result["reason"] = (
             f"Checkpoint load failed ({type(exc).__name__}): {exc}. "
             + ("Use an explicit online load to fetch the Hugging Face checkpoint."

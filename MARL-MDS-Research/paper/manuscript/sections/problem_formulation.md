@@ -1,4 +1,6 @@
-# 3. Problem Formulation
+# 3. Methodology
+
+## 3.1 Formalization
 
 Let source cluster \(D=\{d_1,\ldots,d_m\}\), selected evidence
 \(E\subseteq D\), and human reference \(S^*\). The architecture decomposes

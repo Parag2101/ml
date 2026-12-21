@@ -13,6 +13,7 @@ import numpy as np
 from rewards.rouge_reward import RougeReward
 from training.environment_info import training_environment
 from training.jsonl_dataset import DatasetGateError, IndexedJsonlDataset
+from training.provenance import inspect_dataset_provenance
 from training.training_metrics import CsvMetricsLogger
 from evaluation.contamination import contamination
 
@@ -23,6 +24,7 @@ class SFTConfig:
     train_path: Path
     validation_path: Path
     output_dir: Path
+    dataset_manifest_path: Path | None = None
     revision: str | None = None
     test_path: Path | None = None
     mode: str = "mds"
@@ -43,6 +45,8 @@ class SFTConfig:
     num_workers: int = 0
     generation_eval_limit: int | None = None
     compute_bertscore: bool = False
+    allow_cpu_training: bool = False
+    local_files_only: bool = True
 
     def validate(self) -> None:
         if self.mode not in {"mds", "single_document_sft"}:
@@ -125,8 +129,15 @@ class SFTTrainer:
         (self.config.output_dir / "run_config.json").write_text(
             json.dumps(run_config, indent=2), encoding="utf-8"
         )
+        manifest_path = (
+            self.config.dataset_manifest_path
+            or self.config.train_path.parent / "dataset_manifest.json"
+        )
+        provenance = inspect_dataset_provenance(
+            manifest_path, require_clusters=self.config.mode == "mds"
+        )
         datasets = {}
-        failures = {}
+        split_failures = {}
         for split, path in (
             ("train", self.config.train_path),
             ("validation", self.config.validation_path),
@@ -134,11 +145,25 @@ class SFTTrainer:
             try:
                 datasets[split] = IndexedJsonlDataset(path, split, self.config.mode)
             except DatasetGateError as exc:
-                failures[split] = {
+                split_failures[split] = {
                     "error": str(exc),
                     "scan": exc.scan.as_dict() if exc.scan else None,
                 }
-        if failures:
+        blockers = dict(split_failures)
+        if not provenance["verified"]:
+            blockers["dataset_provenance"] = {
+                "error": "Source provenance and required dataset evidence are unverified.",
+                "blockers": provenance["blockers"],
+            }
+        runtime = training_environment()
+        if not runtime["cuda_available"] and not self.config.allow_cpu_training:
+            blockers["hardware"] = {
+                "error": (
+                    "CUDA is unavailable. For a deliberately bounded CPU run, "
+                    "set allow_cpu_training=true; do not use this for full-scale training."
+                )
+            }
+        if blockers:
             gate_result = {
                 "status": "blocked",
                 "mode": self.config.mode,
@@ -148,14 +173,16 @@ class SFTTrainer:
                     "episodes_completed": 0,
                     "fraction_of_training_completed": 0.0,
                 },
-                "execution_environment": training_environment(),
-                "splits": failures,
+                "execution_environment": runtime,
+                "dataset_provenance": provenance,
+                "blockers": blockers,
+                "splits": split_failures,
             }
             (self.config.output_dir / "training_blocked.json").write_text(
                 json.dumps(gate_result, indent=2), encoding="utf-8"
             )
             raise DatasetGateError(
-                f"Training eligibility failed; see "
+                f"Training preflight failed; see "
                 f"{self.config.output_dir / 'training_blocked.json'}."
             )
         if self.config.test_path is not None:
@@ -216,10 +243,12 @@ class SFTTrainer:
             torch.backends.cudnn.benchmark = False
         device = torch.device("cuda" if use_cuda else "cpu")
         tokenizer = AutoTokenizer.from_pretrained(
-            config.model_name, revision=config.revision
+            config.model_name, revision=config.revision,
+            local_files_only=config.local_files_only,
         )
         model = AutoModelForSeq2SeqLM.from_pretrained(
-            config.model_name, revision=config.revision
+            config.model_name, revision=config.revision,
+            local_files_only=config.local_files_only,
         )
         model.to(device)
         if config.gradient_checkpointing and hasattr(model, "gradient_checkpointing_enable"):

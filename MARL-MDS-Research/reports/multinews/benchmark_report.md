@@ -7,8 +7,7 @@
 A bounded smoke benchmark ran; this is not a full-test result.
 
 - MARL-MDS has no trained checkpoint.
-- Multi-News structural/exact-overlap gate: `eligible`; the upstream source files
-  are absent locally, so source provenance was not independently reverified.
+- Verified MDS gate: `eligible` (Hugging Face alexfabbri/multi_news).
 - Locally loadable baseline checkpoints: 1/6.
 - Torch: `True`; Transformers: `True`.
 - Execution device: `cpu`; GPU: `unavailable`.

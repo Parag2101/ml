@@ -1,7 +1,9 @@
-# 16. Ethical Considerations
+# 10. Declarations
 
-The project does not treat source provenance as a guaranteed factuality
-guarantee. Summaries require source attribution, factual review and
-responsible presentation. Dataset licensing and news-source rights must
-be respected. Human annotation requires informed consent and safe data
-handling if the protocol is conducted.
+## 10.1 Ethics
+
+News content can contain errors, sensitive events, and publication bias.
+Source attribution is not a factuality guarantee. Future use requires
+verified dataset rights, privacy review where applicable, factual review,
+and responsible presentation. Any human study requires prior ethics
+review and informed consent; no human evaluation was run.

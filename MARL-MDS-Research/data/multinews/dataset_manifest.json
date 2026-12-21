@@ -1,10 +1,33 @@
 {
   "schema": "multi-document event-cluster article-summary",
+  "dataset_role": "active_checkout_candidate_not_roadmap_primary",
   "source": "Hugging Face alexfabbri/multi_news",
-  "license": "Non-commercial research and educational use only",
+  "license": "Not independently verified",
+  "license_status": "not independently verified in this checkout",
   "cluster_id": "sha256(sorted normalized document hashes)[:24]",
-  "cluster_ground_truth": true,
+  "cluster_ground_truth": false,
+  "cluster_ground_truth_note": "Per-row cluster flags describe the preparation assertion; event-cluster semantics and reference-summary linkage are not independently verified without upstream source files.",
   "strict_group_disjoint": true,
+  "provenance": {
+    "status": "unverified",
+    "source_files_available": false,
+    "source_file_hashes_verified": false,
+    "source_provenance_verified": false,
+    "license_verified": false,
+    "cluster_structure_verified": false,
+    "cluster_gold_verified": false,
+    "blockers": [
+      "Upstream Multi-News source files are absent from data/raw and the preparation source directory.",
+      "Prepared JSONL structure and exact split overlap are checkable, but upstream provenance, cluster semantics, and cluster-level gold linkage cannot be independently re-established.",
+      "The license statement has not been independently checked against an authoritative source."
+    ]
+  },
+  "preparation_exclusion_log": {
+    "status": "not_available_for_checked_in_splits",
+    "path": null,
+    "reason": "The checked-in prepared splits predate row-level exclusion logging; upstream source files needed to reconstruct excluded row identities are absent."
+  },
+  "deduplication_verification_status": "counts are recorded from the prior preparation manifest; source rows are unavailable for independent reproduction",
   "seed": 13,
   "deduplication": {
     "exact_document_text": true,
@@ -31,5 +54,33 @@
     "train": "data\\multinews\\train.jsonl",
     "validation": "data\\multinews\\validation.jsonl",
     "test": "data\\multinews\\test.jsonl"
+  },
+  "integrity": {
+    "verified_at": "2026-12-20",
+    "hash_algorithm": "sha256",
+    "jsonl_rows": "nonblank JSON objects; all rows parsed successfully",
+    "splits": {
+      "train": {
+        "path": "data\\multinews\\train.jsonl",
+        "bytes": 533950494,
+        "rows": 41417,
+        "invalid_json_rows": 0,
+        "sha256": "8d6ffea9e6c574697a61bcfe8bedd4720221ff04db391aa75d315c63289f648a"
+      },
+      "validation": {
+        "path": "data\\multinews\\validation.jsonl",
+        "bytes": 70160959,
+        "rows": 5240,
+        "invalid_json_rows": 0,
+        "sha256": "97490b5cfc10cff74d2c78dbb147a2b6b5b24fad4d3733a2fe0fe6a35954c8e9"
+      },
+      "test": {
+        "path": "data\\multinews\\test.jsonl",
+        "bytes": 67542136,
+        "rows": 5262,
+        "invalid_json_rows": 0,
+        "sha256": "cf2381f4550d75313f918964f730cbfb37094127fd7e366e8ec64869a8624d74"
+      }
+    }
   }
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 from collections import Counter
 from pathlib import Path
@@ -35,6 +36,14 @@ def text_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def file_hash(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def read_official_source(src_path: Path, tgt_path: Path, split_name: str,
                          source_name: str) -> Iterable[dict]:
     src_lines = src_path.read_text(encoding="utf-8").splitlines()
@@ -45,30 +54,21 @@ def read_official_source(src_path: Path, tgt_path: Path, split_name: str,
             f"{len(src_lines)} != {len(tgt_lines)}"
         )
     for row_index, (source_text, target_text) in enumerate(zip(src_lines, tgt_lines)):
-        documents = []
-        excluded_documents = []
-        for document_index, raw_document in enumerate(source_text.split("|||||")):
-            text = normalize(raw_document)
-            if text:
-                documents.append({
-                    "document_id": f"{source_name}-{row_index:06d}-doc-{document_index}",
-                    "source": "Multi-News",
-                    "date": None,
-                    "headline": None,
-                    "text": text,
-                })
-            else:
-                excluded_documents.append({
-                    "document_id": f"{source_name}-{row_index:06d}-doc-{document_index}",
-                    "reason": "empty_document",
-                })
-        reference = normalize(target_text)
+        documents = [
+            {
+                "document_id": f"{source_name}-{row_index:06d}-doc-{document_index}",
+                "source": "Multi-News",
+                "date": None,
+                "headline": None,
+                "text": normalize(raw_document),
+            }
+            for document_index, raw_document in enumerate(source_text.split("|||||"))
+        ]
         yield {
-            "example_id": f"mn-{source_name}-{row_index:06d}",
             "source_example_id": f"mn-{source_name}-{row_index:06d}",
+            "source_row_index": row_index,
             "documents": documents,
-            "excluded_documents": excluded_documents,
-            "reference_summary": reference,
+            "reference_summary": normalize(target_text),
             "split": split_name,
         }
 
@@ -76,55 +76,59 @@ def read_official_source(src_path: Path, tgt_path: Path, split_name: str,
 def clean_documents(documents: list[dict], near_threshold: float):
     exact_seen = set()
     cleaned = []
-    removed_exact = 0
-    removed_near = 0
-    excluded_documents = []
+    exclusions = []
     for document in documents:
         text = normalize(document["text"])
         digest = text_hash(text)
         if not text:
-            removed_exact += 1
-            excluded_documents.append({
-                "document_id": document["document_id"],
-                "reason": "empty_document",
-            })
+            exclusions.append((document, "empty_document"))
             continue
         if digest in exact_seen:
-            removed_exact += 1
-            excluded_documents.append({
-                "document_id": document["document_id"],
-                "reason": "exact_duplicate_document",
-            })
+            exclusions.append((document, "exact_duplicate_document"))
             continue
         if any(shingle_similarity(text, retained["text"]) >= near_threshold
                for retained in cleaned):
-            removed_near += 1
-            excluded_documents.append({
-                "document_id": document["document_id"],
-                "reason": "near_duplicate_document",
-            })
+            exclusions.append((document, "near_duplicate_document"))
             continue
         exact_seen.add(digest)
         retained = dict(document)
         retained["text"] = text
         cleaned.append(retained)
-    return cleaned, removed_exact, removed_near, excluded_documents
+    return cleaned, exclusions
 
 
 def prepare(source_dir: Path, output_dir: Path, seed: int,
             near_threshold: float) -> dict:
+    output_paths = [
+        output_dir / name
+        for name in (
+            "train.jsonl",
+            "validation.jsonl",
+            "test.jsonl",
+            "dataset_manifest.json",
+            "excluded_rows.jsonl",
+        )
+    ]
+    existing = [path for path in output_paths if path.exists()]
+    if existing:
+        raise FileExistsError(
+            "Refusing to overwrite existing prepared-data evidence: "
+            + ", ".join(str(path) for path in existing)
+        )
+
     raw_records = []
-    excluded_rows = []
-    excluded_row_reasons = Counter()
-    excluded_document_reasons = Counter()
+    source_paths = []
     for source_name, split_name in (
         ("train", "train"),
         ("val", "validation"),
         ("test", "test"),
     ):
+        src_path = source_dir / f"{source_name}.src.cleaned"
+        tgt_path = source_dir / f"{source_name}.tgt"
+        source_paths.extend((src_path, tgt_path))
         raw_records.extend(read_official_source(
-            source_dir / f"{source_name}.src.cleaned",
-            source_dir / f"{source_name}.tgt",
+            src_path,
+            tgt_path,
             split_name,
             source_name,
         ))
@@ -133,56 +137,40 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
     exact_cluster_duplicates = 0
     removed_exact_documents = 0
     removed_near_documents = 0
+    excluded_row_reasons = Counter()
+    excluded_document_reasons = Counter()
+    exclusions = []
     removed_short_clusters = 0
     for record in raw_records:
-        for item in record["excluded_documents"]:
-            excluded_rows.append({
+        documents, document_exclusions = clean_documents(record["documents"], near_threshold)
+        for document, reason in document_exclusions:
+            exclusions.append({
                 "kind": "document",
                 "source_example_id": record["source_example_id"],
+                "source_row_index": record["source_row_index"],
                 "split": record["split"],
-                **item,
+                "document_id": document["document_id"],
+                "reason": reason,
             })
-            excluded_document_reasons[item["reason"]] += 1
+            excluded_document_reasons[reason] += 1
+            removed_exact_documents += reason == "exact_duplicate_document"
+            removed_near_documents += reason == "near_duplicate_document"
         row_reasons = []
-        if len(record["documents"]) < 2:
+        if len(documents) < 2:
+            removed_short_clusters += 1
             row_reasons.append("not_multi_document")
         if not record["reference_summary"]:
             row_reasons.append("missing_reference_summary")
         if row_reasons:
-            excluded_rows.append({
-                "kind": "row",
-                "source_example_id": record["source_example_id"],
-                "split": record["split"],
-                "reasons": row_reasons,
-                "document_count": len(record["documents"]),
-            })
-            excluded_row_reasons.update(row_reasons)
-            continue
-
-        documents, exact_removed, near_removed, excluded_documents = clean_documents(
-            record["documents"], near_threshold
-        )
-        removed_exact_documents += exact_removed
-        removed_near_documents += near_removed
-        excluded_rows.extend({
-            "kind": "document",
-            "source_example_id": record["source_example_id"],
-            "split": record["split"],
-            **item,
-        } for item in excluded_documents)
-        excluded_document_reasons.update(
-            item["reason"] for item in excluded_documents
-        )
-        if len(documents) < 2:
-            removed_short_clusters += 1
-            reason = "fewer_than_two_documents_after_within_cluster_deduplication"
-            excluded_rows.append({
-                "kind": "row",
-                "source_example_id": record["source_example_id"],
-                "split": record["split"],
-                "reasons": [reason],
-            })
-            excluded_row_reasons[reason] += 1
+            for reason in row_reasons:
+                exclusions.append({
+                    "kind": "row",
+                    "source_example_id": record["source_example_id"],
+                    "source_row_index": record["source_row_index"],
+                    "split": record["split"],
+                    "reason": reason,
+                })
+                excluded_row_reasons[reason] += 1
             continue
 
         document_hashes = sorted(text_hash(document["text"]) for document in documents)
@@ -191,21 +179,20 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
         ).hexdigest()[:24]
         if cluster_id in clusters:
             exact_cluster_duplicates += 1
-            reason = "exact_duplicate_cluster"
-            excluded_rows.append({
+            exclusions.append({
                 "kind": "row",
                 "source_example_id": record["source_example_id"],
+                "source_row_index": record["source_row_index"],
                 "split": record["split"],
-                "reasons": [reason],
+                "reason": "exact_duplicate_cluster",
             })
-            excluded_row_reasons[reason] += 1
+            excluded_row_reasons["exact_duplicate_cluster"] += 1
             continue
         clusters[cluster_id] = {
-            "example_id": cluster_id,
             "source_example_id": record["source_example_id"],
-            "split": record["split"],
+            "example_id": cluster_id,
             "cluster_id": cluster_id,
-            "cluster_ground_truth": True,
+            "cluster_ground_truth": False,
             "documents": [
                 {
                     **document,
@@ -214,10 +201,10 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
                 for index, document in enumerate(documents)
             ],
             "reference_summary": record["reference_summary"],
+            "source_split": record["split"],
         }
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    exclusion_path = output_dir / "excluded_rows.jsonl"
     cross_cluster_document_duplicates = 0
     removed_cross_cluster_short_clusters = 0
     reserved_document_hashes = set()
@@ -229,14 +216,14 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
             document_digest = text_hash(document["text"])
             if document_digest in reserved_document_hashes:
                 cross_cluster_document_duplicates += 1
-                excluded_rows.append({
+                exclusions.append({
                     "kind": "document",
                     "source_example_id": record["source_example_id"],
-                    "split": record["split"],
+                    "split": record["source_split"],
                     "document_id": document["document_id"],
-                    "reason": "duplicate_document_in_another_cluster",
+                    "reason": "cross_cluster_duplicate_document",
                 })
-                excluded_document_reasons["duplicate_document_in_another_cluster"] += 1
+                excluded_document_reasons["cross_cluster_duplicate_document"] += 1
                 continue
             retained_documents.append({
                 **document,
@@ -246,11 +233,11 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
         if len(retained_documents) < 2:
             removed_cross_cluster_short_clusters += 1
             reason = "fewer_than_two_documents_after_cross_cluster_deduplication"
-            excluded_rows.append({
+            exclusions.append({
                 "kind": "row",
                 "source_example_id": record["source_example_id"],
-                "split": record["split"],
-                "reasons": [reason],
+                "split": record["source_split"],
+                "reason": reason,
             })
             excluded_row_reasons[reason] += 1
             continue
@@ -268,10 +255,6 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
         ]
         unique_clusters[resolved_cluster_id] = record
 
-    exclusion_path.write_text(
-        "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in excluded_rows),
-        encoding="utf-8",
-    )
     split_counts = Counter()
     for cluster_id in sorted(unique_clusters):
         record = unique_clusters[cluster_id]
@@ -281,8 +264,15 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
         split = "train" if bucket < 80 else ("validation" if bucket < 90 else "test")
         record["example_id"] = f"{cluster_id}-{split}"
         record["split"] = split
+        record.pop("source_example_id")
+        record.pop("source_split")
         split_counts[split] += 1
 
+    exclusion_path = output_dir / "excluded_rows.jsonl"
+    exclusion_path.write_text(
+        "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in exclusions),
+        encoding="utf-8",
+    )
     for split in ("train", "validation", "test"):
         path = output_dir / f"{split}.jsonl"
         records = [
@@ -296,11 +286,35 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
 
     manifest = {
         "schema": "multi-document event-cluster article-summary",
+        "dataset_role": "active_checkout_candidate_not_roadmap_primary",
         "source": "Hugging Face alexfabbri/multi_news",
-        "license": "Non-commercial research and educational use only",
+        "license": "Not independently verified",
         "cluster_id": "sha256(sorted normalized document hashes)[:24]",
-        "cluster_ground_truth": True,
+        "cluster_ground_truth": False,
         "strict_group_disjoint": True,
+        "provenance": {
+            "status": "unverified",
+            "source_files_available": True,
+            "source_file_hashes_recorded": True,
+            "source_file_hashes_verified": False,
+            "source_provenance_verified": False,
+            "license_verified": False,
+            "cluster_structure_verified": False,
+            "cluster_gold_verified": False,
+            "blockers": [
+                "Source file hashes are recorded but are not compared against an authoritative checksum.",
+                "Recorded source hashes do not independently verify the files' upstream origin.",
+                "Dataset licensing must be checked against an authoritative source.",
+                "Event-cluster semantics and reference-summary linkage require independent verification.",
+            ],
+        },
+        "source_files": {
+            os.path.relpath(path, output_dir).replace(os.sep, "/"): {
+                "bytes": path.stat().st_size,
+                "sha256": file_hash(path),
+            }
+            for path in source_paths
+        },
         "seed": seed,
         "deduplication": {
             "exact_document_text": True,
@@ -312,14 +326,6 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
         },
         "counts": {
             "source_rows": len(raw_records),
-            "excluded_source_rows": sum(
-                item["kind"] == "row" for item in excluded_rows
-            ),
-            "excluded_row_reasons": dict(excluded_row_reasons),
-            "excluded_documents": sum(
-                item["kind"] == "document" for item in excluded_rows
-            ),
-            "excluded_document_reasons": dict(excluded_document_reasons),
             "unique_clusters": len(unique_clusters),
             "train": split_counts["train"],
             "validation": split_counts["validation"],
@@ -330,12 +336,24 @@ def prepare(source_dir: Path, output_dir: Path, seed: int,
             "removed_exact_duplicate_clusters": exact_cluster_duplicates,
             "removed_cross_cluster_duplicate_documents": cross_cluster_document_duplicates,
             "removed_cross_cluster_short_clusters": removed_cross_cluster_short_clusters,
+            "excluded_source_rows": len({
+                item["source_example_id"]
+                for item in exclusions
+                if item["kind"] == "row"
+            }),
+            "excluded_row_reasons": dict(sorted(excluded_row_reasons.items())),
+            "excluded_documents": sum(excluded_document_reasons.values()),
+            "excluded_document_reasons": dict(sorted(excluded_document_reasons.items())),
+        },
+        "preparation_exclusion_log": {
+            "status": "written",
+            "path": str(exclusion_path),
+            "records": len(exclusions),
         },
         "splits": {
             split: str(output_dir / f"{split}.jsonl")
             for split in ("train", "validation", "test")
         },
-        "exclusion_log": str(exclusion_path),
     }
     (output_dir / "dataset_manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False),

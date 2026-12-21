@@ -16,6 +16,7 @@ def main() -> int:
     parser.add_argument("--config", type=Path, help="Optional YAML defaults file")
     parser.add_argument("--model", help="Hugging Face seq2seq model ID or path")
     parser.add_argument("--revision", help="Pinned Hugging Face model revision")
+    parser.add_argument("--manifest", dest="dataset_manifest_path", type=Path)
     parser.add_argument("--train", type=Path)
     parser.add_argument("--validation", type=Path)
     parser.add_argument("--test", type=Path)
@@ -28,6 +29,18 @@ def main() -> int:
     parser.add_argument("--max-target-tokens", type=int)
     parser.add_argument("--generation-eval-limit", type=int)
     parser.add_argument("--compute-bertscore", action="store_true")
+    parser.add_argument(
+        "--allow-cpu-training",
+        action="store_true",
+        help="Permit bounded CPU training after all data/provenance gates pass.",
+    )
+    parser.add_argument(
+        "--allow-network-model-download",
+        dest="local_files_only",
+        action="store_false",
+        help="Permit downloading model files; local-only is the default.",
+    )
+    parser.set_defaults(local_files_only=True)
     known, _ = parser.parse_known_args()
     if known.config:
         import yaml
@@ -45,6 +58,10 @@ def main() -> int:
         validation_path=args.validation or Path("data/multinews/validation.jsonl"),
         test_path=args.test,
         output_dir=args.output_dir or Path("outputs/training/sft"),
+        dataset_manifest_path=(
+            args.dataset_manifest_path
+            or Path("data/multinews/dataset_manifest.json")
+        ),
         mode=args.mode or "mds",
         seed=args.seed if args.seed is not None else 13,
         epochs=args.epochs if args.epochs is not None else 3,
@@ -57,6 +74,8 @@ def main() -> int:
         ),
         generation_eval_limit=args.generation_eval_limit,
         compute_bertscore=args.compute_bertscore,
+        allow_cpu_training=args.allow_cpu_training,
+        local_files_only=args.local_files_only,
     )
     try:
         result = SFTTrainer(config).run()

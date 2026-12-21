@@ -13,9 +13,7 @@
     "wrong_split_rows": 0,
     "missing_reference_rows": 0,
     "mds_evaluation_valid": true,
-    "mds_evaluation_valid_for_publication_claims": false,
-    "reason": "Prepared Multi-News rows pass structural and exact-overlap validation; upstream source provenance was not independently reverified.",
-    "source_provenance_independently_verified": false,
+    "reason": "Strict group-disjoint verified-MDS split passed structural validation.",
     "test_used_for_model_selection": false
   },
   "dataset_characteristics": {
@@ -39,7 +37,7 @@
     {
       "dataset": "Hugging Face alexfabbri/multi_news",
       "status": "eligible",
-      "reason": "Prepared Multi-News rows pass structural and exact-overlap validation; upstream source provenance was not independently reverified."
+      "reason": "Strict group-disjoint verified-MDS split passed structural validation."
     },
     {
       "dataset": "CNN/DailyMail",

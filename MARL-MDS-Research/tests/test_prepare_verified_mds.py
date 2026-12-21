@@ -82,3 +82,23 @@ def test_prepare_logs_each_excluded_source_row_and_reason(tmp_path):
     assert sum(manifest["counts"][split] for split in (
         "train", "validation", "test"
     )) == 3
+
+
+def test_prepare_refuses_to_overwrite_existing_evidence(tmp_path):
+    source_dir = tmp_path / "source"
+    source_dir.mkdir()
+    _write_source(source_dir, "train", ["a|||||b"], ["summary"])
+    _write_source(source_dir, "val", ["c|||||d"], ["summary"])
+    _write_source(source_dir, "test", ["e|||||f"], ["summary"])
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    (output_dir / "train.jsonl").write_text("preserve me\n", encoding="utf-8")
+
+    try:
+        prepare(source_dir, output_dir, seed=13, near_threshold=0.9)
+    except FileExistsError:
+        pass
+    else:
+        raise AssertionError("existing prepared evidence should not be overwritten")
+
+    assert (output_dir / "train.jsonl").read_text(encoding="utf-8") == "preserve me\n"

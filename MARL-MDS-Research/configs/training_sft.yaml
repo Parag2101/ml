@@ -3,8 +3,11 @@ revision: 37f520fa929c961707657b28798b30c003dd100b
 train: data/multinews/train.jsonl
 validation: data/multinews/validation.jsonl
 test: data/multinews/test.jsonl
+dataset_manifest_path: data/multinews/dataset_manifest.json
 output_dir: outputs/training/sft
 mode: mds
+allow_cpu_training: false
+local_files_only: true
 seed: 13
 epochs: 3
 batch_size: 2

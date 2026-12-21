@@ -7,16 +7,14 @@ from pathlib import Path
 
 
 CONFIGURATIONS = (
-    "complete_marl_mds",
-    "without_a1",
-    "without_a2",
-    "without_a3",
-    "without_rl",
-    "without_factuality_reward",
-    "without_coverage_reward",
-    "without_redundancy_penalty",
-    "without_kl",
-    "independent_agents",
+    ("A0", "complete_marl_mds"),
+    ("A1", "sft_only_no_rl"),
+    ("A2", "without_hamilton_packing"),
+    ("A3", "without_cross_document_aggregation"),
+    ("A4", "without_generator_rl"),
+    ("A5", "without_factuality_reward"),
+    ("A6", "without_coverage_reward"),
+    ("A7", "without_redundancy_penalty"),
 )
 
 
@@ -27,11 +25,14 @@ def main() -> int:
     report = {
         "status": "blocked",
         "experiment_executed": False,
-        "reason": "No verified MDS clusters, measured reward evaluators, or trained checkpoints.",
+        "reason": (
+            "Source provenance and cluster-level gold linkage are unverified; "
+            "no integrated MARL checkpoint or saved predictions exist."
+        ),
         "configurations": [
-            {"name": name, "status": "not_run",
+            {"id": ablation_id, "name": name, "status": "Not Run",
              "reason": "No controlled retraining or model checkpoint."}
-            for name in CONFIGURATIONS
+            for ablation_id, name in CONFIGURATIONS
         ],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)

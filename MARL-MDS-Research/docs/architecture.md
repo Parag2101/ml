@@ -2,11 +2,13 @@
 
 ## Dataset gate
 
-Agent 1's NewsSumm schema is one `documents` element plus one reference-summary
-string per row; `cluster_id` is null and `cluster_ground_truth` is false. Its cluster
-report identifies zero verified clusters. The current release can therefore exercise
-the single-document fallback only. Passing an arbitrary multi-document input through
-these modules tests interfaces, not the NewsSumm task or gold MDS performance.
+NewsSumm is the roadmap-primary dataset target, but event-cluster membership and
+cluster-level gold links are not verified in the checked-in workbook. Prepared
+Multi-News JSONL has multiple documents per row and zero exact split overlap, but
+upstream provenance, licensing, cluster semantics, and gold linkage are unverified.
+Neither dataset passes the current MDS training/evaluation gate. Passing arbitrary
+multi-document input through these modules tests interfaces, not dataset validity
+or gold MDS performance.
 
 ## Sequential data flow
 
@@ -59,9 +61,9 @@ PD-RoPE.
 `src/agents/faithful_generator/` provides a Hugging Face encoder-decoder adapter for
 BART/PEGASUS/T5-compatible checkpoints. Its optional pretrained path uses automatic
 CPU/CUDA selection and CUDA autocast when available. Model-loading and generation
-errors other than a missing ML runtime are surfaced. With no local PyTorch/Transformers
-installation, the default pilot uses the clearly labeled extractive evidence-only
-fallback; that output is not abstractive and is not an experimental result.
+errors other than a missing ML runtime are surfaced. A separately recorded
+one-example BART pilot used a local checkpoint; it is explicitly pilot-only, not a
+benchmark or training result.
 
 Sentence-to-evidence links use lexical overlap and are only candidate attributions;
 they are not factuality judgments. Claims without a lexical match are surfaced in

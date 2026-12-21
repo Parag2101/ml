@@ -5,6 +5,10 @@ min_output_tokens: 30
 num_beams: 4
 do_sample: false
 allow_extractive_fallback: true
+kl_sft_anchor_enabled: false
+reason_kl_sft_anchor_disabled: "Reference-policy KL helper is not wired to a verified MARL-MDS sequence-training factory."
+self_healing_decoding_enabled: false
+reason_self_healing_disabled: "No validated self-healing decoder is implemented."
 device: auto
 mixed_precision: true
 gradient_checkpointing: false

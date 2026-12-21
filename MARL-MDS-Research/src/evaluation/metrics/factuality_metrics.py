@@ -10,10 +10,15 @@ def factuality_status(evaluators: Mapping[str, Callable | None] | None = None
              "unsupported_claim_rate", "contradiction_rate")
     return {
         name: {
-            "status": "available" if evaluators and evaluators.get(name) is not None
-                      else "not_available",
+            "status": "Not Run" if evaluators and evaluators.get(name) is not None
+                      else "N/A",
+            "available": bool(evaluators and evaluators.get(name) is not None),
             "value": None,
-            "limitation": "No factuality evaluator was installed or validated.",
+            "limitation": (
+                "Evaluator is registered but has not been run."
+                if evaluators and evaluators.get(name) is not None
+                else "No factuality evaluator was installed or validated."
+            ),
         }
         for name in names
     }

@@ -1,24 +1,24 @@
 number,title,status,source
-1,Dataset characteristics,measured,reports/multinews/benchmark_report.json
-2,Dataset preprocessing and split statistics,measured,data/multinews/dataset_manifest.json; reports/evidence/data_integrity_2026-12-20/training_gate.json
-3,Existing summarization approaches,literature_only,docs/evaluation.md
-4,Six baseline architectures,configuration_only,outputs/tables/model_configurations.csv
-5,Proposed MARL-MDS architecture specifications,implemented,docs/architecture.md
-6,Agent-specific specifications,implemented,docs/mathematical_formulation.md
-7,Model hyperparameters,configured_not_trained,configs/training_marl.yaml
-8,RL configuration,implemented_not_executed,src/reinforcement_learning/ppo.py
-9,Reward weights,implemented_not_measured,src/rewards/combined_reward.py
-10,Training configuration,eligible_not_run,reports/evidence/data_integrity_2026-12-20/training_gate.json
-11,Main ROUGE comparison,not_run,reports/baseline_results.csv
-12,Semantic comparison,not_run,reports/baseline_results.csv
-13,Factual consistency,not_run,reports/baseline_results.csv
-14,Content coverage,not_run,reports/baseline_results.csv
-15,Coherence and redundancy,not_run,reports/baseline_results.csv
-16,Full-test computational efficiency,not_run,reports/multinews/benchmark_report.json
-17,Dataset-wise comparison,not_run,reports/baseline_results.csv
-18,Ablation study,not_run,reports/ablation_results.csv
-19,Statistical significance,not_run,reports/statistical_analysis.md
-20,Human evaluation,not_run,src/evaluation/human_evaluation/annotation_protocol.md
-21,Qualitative examples,not_run,reports/qualitative_analysis.md
-22,Failure analysis,not_run,reports/multinews/benchmark_report.json
-23,Reproducibility configuration,measured,reports/reproducibility_report.json
+1,Dataset roles and provenance,partial,reports/benchmark_report.json
+2,Prepared Multi-News split statistics,measured,data/multinews/dataset_manifest.json
+3,Existing summarization approaches,partial,docs/evaluation.md
+4,Seven-model benchmark,Not Run,outputs/tables/model_configurations.csv
+5,MARL-MDS architecture specifications,implemented_partially,docs/architecture.md
+6,Agent-specific specifications,implemented_partially,docs/mathematical_formulation.md
+7,Model hyperparameters,Not Run,configs/training_marl.yaml
+8,RL configuration,Not Run,src/reinforcement_learning/ppo.py
+9,Reward weights,Not Run,src/rewards/combined_reward.py
+10,Training configuration,Not Run,reports/training_gate.md
+11,Main ROUGE comparison,Not Run,reports/benchmark_report.json
+12,Semantic comparison,Not Run,reports/benchmark_report.json
+13,Factual consistency,Not Run,reports/benchmark_report.json
+14,Content coverage,Not Run,reports/benchmark_report.json
+15,Coherence and redundancy,Not Run,reports/benchmark_report.json
+16,Computational efficiency,Not Run,reports/reproducibility_report.json
+17,Dataset-wise comparison,Not Run,reports/benchmark_report.json
+18,A0-A7 ablation study,Not Run,reports/ablation_report.json
+19,Statistical significance,Not Run,reports/statistical_analysis.md
+20,Human evaluation,Not Run,src/evaluation/human_evaluation/annotation_protocol.md
+21,Qualitative examples,pilot-only,reports/qualitative_analysis.md
+22,Failure analysis,Not Run,reports/benchmark_report.json
+23,Reproducibility configuration,partial,reports/environment.json

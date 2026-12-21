@@ -1,6 +1,9 @@
-# 15. Data and Code Availability
+# 9. Data and Code Availability
 
-NewsSumm is sourced from Zenodo record 17670865, version 1.0.0,
-under CC BY 4.0. The repository retains the original workbook unchanged.
-Implementation and report paths are listed in the evidence manifest.
-No trained model checkpoint is available.
+NewsSumm is described by Zenodo record 17670865 (DOI
+10.5281/zenodo.17670865; CC BY 4.0). The checked-in workbook's cluster
+structure and cluster-level gold linkage remain unverified. Multi-News
+prepared split hashes, row counts, and sizes are in
+`data/multinews/dataset_manifest.json`; upstream files are not checked in
+and source/license/cluster/gold provenance is unverified. Code is in the
+repository. No trained MARL-MDS checkpoint is available.

@@ -1,8 +1,8 @@
 Model,ROUGE-1,ROUGE-2,ROUGE-L,BERTScore_F1,Factuality,Status,Reason
-PEGASUS,,,,,NOT RUN,No paired full-test evaluation; model predictions were not generated
-BART,,,,,NOT RUN,One-example smoke was measured separately; no full-test benchmark
-T5,,,,,NOT RUN,No paired full-test evaluation; model predictions were not generated
-PRIMERA,,,,,NOT RUN,No paired full-test evaluation; model predictions were not generated
-LED,,,,,NOT RUN,No paired full-test evaluation; model predictions were not generated
-BigBird-Pegasus,,,,,NOT RUN,No paired full-test evaluation; model predictions were not generated
-Proposed MARL-MDS,,,,,NOT RUN,No trained checkpoint or paired full-test predictions
+PEGASUS,,,,,Not Run,Dataset provenance gate blocks benchmark; checkpoint not probed
+BART,,,,,Not Run,One-example artifact is pilot-only; no full benchmark and dataset provenance gate blocks evaluation
+T5,,,,,Not Run,Dataset provenance gate blocks benchmark; checkpoint not probed
+PRIMERA,,,,,Not Run,Dataset provenance gate blocks benchmark; checkpoint not probed
+LED,,,,,Not Run,Dataset provenance gate blocks benchmark; checkpoint not probed
+BigBird-Pegasus,,,,,Not Run,Dataset provenance gate blocks benchmark; checkpoint not probed
+MARL-MDS,,,,,Not Run,No trained checkpoint; dataset provenance gate blocks benchmark

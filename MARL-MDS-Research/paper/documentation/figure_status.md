@@ -11,6 +11,7 @@ Eight architecture/workflow figures were generated in PNG, PDF and SVG:
 7. Multi-objective reward architecture
 8. End-to-end training pipeline
 
+The eight figures are design/workflow illustrations, not empirical results.
 Experimental figures for training curves, ROUGE, semantic similarity,
 factuality, coverage, efficiency, ablations and confidence intervals are
 not generated because measured result arrays do not exist.

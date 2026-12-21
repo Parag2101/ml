@@ -7,36 +7,32 @@ content and readability. Multi-document summarization adds the need to
 select evidence across articles, reconcile shared and conflicting claims,
 retain provenance and produce a coherent abstractive summary.
 
-## 1.2 Evidence from this repository
+## 1.2 Dataset roles and evidence boundary
 
-NewsSumm is suitable for article-summary experimentation only as released.
-It contains no verified event identifiers or cluster-level reference
-summaries. Separate prepared Multi-News JSONL files are present and pass
-the local multi-document schema and exact-overlap gates, but the upstream
-source files are absent, so their provenance was not independently
-reverified. Neither dataset status is treated as evidence of trained-model
-quality.
+The roadmap identifies NewsSumm as the primary research target. Its Zenodo
+record describes Indian-English multi-document news summarization, but the
+checked-in workbook does not provide verified event-cluster membership or
+cluster-level gold linkage. The active checkout separately contains prepared
+Multi-News splits; their structure can be checked, but upstream files and
+authoritative source/license evidence are absent. These datasets are not
+silently treated as interchangeable.
 
 ## 1.3 Research objectives
 
-The architecture was implemented as an explicit sequential pipeline.
-It is designed to permit future verified MDS training, not to claim that
-training or evaluation has occurred. The research objective is to provide
-a scientifically bounded framework for evidence selection, cross-document
-fusion, faithful generation and cooperative policy optimization.
+The architecture is an explicit sequential inference pipeline. The default
+A1/A2 behavior is heuristic; A3 provides generator interfaces and optional
+fallbacks. The repository does not establish an end-to-end trainable
+cooperative policy or claim that production training has occurred.
 
 ## 1.4 Contributions
 
 The implemented contributions are:
 
-1. a structural multi-document eligibility and split-contamination gate;
-2. deterministic, provenance-preserving A1 packing;
-3. exact cross-document entity and temporal alignment;
-4. optional generator fallback with explicit limitations;
-5. PPO, GAE, REINFORCE, actor-critic, KL and checkpoint interfaces;
-6. a missing-component reward policy that refuses fabricated scores;
-7. a benchmark execution gate and split-contamination detector; and
-8. reproducible evidence manifests, tables and human-evaluation protocol.
+1. deterministic A1 packing and heuristic A2 cross-document analysis;
+2. explicit gates for dataset provenance, cluster/gold evidence, hardware,
+   checkpoints, and split contamination;
+3. RL/reward interfaces that are kept distinct from completed training; and
+4. an integrity-first record of measured, pilot-only, and `Not Run` results.
 
 No experimental contribution is claimed because no training or model
 comparison was executed.

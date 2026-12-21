@@ -1,19 +1,19 @@
-# 8. Results
+# 5. Results
 
-No full-test model benchmark was executed. One BART test-example smoke
-prediction is recorded separately and must not be interpreted as a
-comparative result.
+No full-test model benchmark, production SFT/RL, or A0-A7 ablation was
+executed. The current gate blocks benchmark eligibility because data
+provenance and cluster/gold linkage are unverified.
 
-| Item | Result |
-|---|---|
-| Prepared Multi-News rows (train/validation/test) | 41,417 / 5,240 / 5,262 |
-| Multi-News schema gate | Eligible; upstream provenance not independently reverified |
+| Item | Measured result |
+|---|---:|
+| Multi-News split rows (train/validation/test) | 41,417 / 5,240 / 5,262 |
 | Exact train/validation, train/test, validation/test overlap | 0 / 0 / 0 |
-| Production SFT/RL training and checkpoints | NOT RUN / none |
-| BART smoke, N=1, ROUGE-1/2/L F1 | 0.2315 / 0.0583 / 0.1158 |
-| BART smoke latency / input truncated | 25.13 s / yes |
-| Full-test baseline comparison, BERTScore, factuality, ablations and significance | NOT RUN |
+| Source provenance / license / cluster-gold verification | Not Run |
+| Production SFT/RL and MARL-MDS checkpoint | Not Run / none |
+| Full seven-model benchmark and A0-A7 | Not Run |
+| BART ROUGE-1/2/L F1, one example | 0.2315 / 0.0583 / 0.1158 (pilot-only) |
+| BERTScore, NLI/factuality, efficiency, statistics, human evaluation | Not Run |
 
-The pilot prediction is saved in `reports/multinews/predictions/bart.jsonl`;
-its source is `reports/multinews/benchmark_report.json`. No quality or
-generalization claim should be inferred from this one example.
+The pilot values are historical one-example smoke metrics and are not
+eligible as a validated MDS benchmark. No generalization, superiority, or
+causal ablation claim is made.

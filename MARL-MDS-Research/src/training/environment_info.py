@@ -21,7 +21,9 @@ def training_environment() -> dict[str, Any]:
         "cuda_available": False,
         "gpu_count": 0,
         "gpu_name": None,
+        "gpu_total_memory_bytes": None,
         "device": "cpu",
+        "execution_mode": "CPU-only",
     }
     if torch_installed:
         import torch
@@ -33,6 +35,10 @@ def training_environment() -> dict[str, Any]:
         if result["cuda_available"]:
             result["device"] = "cuda"
             result["gpu_name"] = torch.cuda.get_device_name(0)
+            result["gpu_total_memory_bytes"] = int(
+                torch.cuda.get_device_properties(0).total_memory
+            )
+            result["execution_mode"] = "GPU"
     result["gpu_status"] = (
         f"CUDA available: {result['gpu_name']}"
         if result["cuda_available"]

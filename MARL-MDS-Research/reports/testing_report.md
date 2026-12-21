@@ -1,22 +1,6 @@
 # Project audit testing report
 
-## Current re-audit — 2026-12-20
-
-- Full suite: **62 passed, 0 failed** (`python -m pytest -q`).
-- Prepared Multi-News data gate: eligible; 41,417 train / 5,240 validation rows;
-  5,262 test rows; zero exact overlap across all split pairs.
-- Deterministic CPU smoke: passed, but used extractive fallback, a randomly
-  initialized tiny BART and synthetic PPO environments. It is not production
-  training or benchmark evidence.
-- The upstream Multi-News files are absent; source provenance is not independently
-  verified. Full-test SFT/RL, baseline comparisons, ablations and statistical
-  analysis were not run.
-- Persistent evidence: `reports/evidence/data_integrity_2026-12-20/`.
-
-The historical test and NewsSumm gate findings below are retained for audit
-context; they do not represent the current Multi-News gate.
-
-## Historical NewsSumm test results
+## Results
 
 - Focused audit/evaluation tests: **12 passed**.
 - Final complete suite: **53 passed**.

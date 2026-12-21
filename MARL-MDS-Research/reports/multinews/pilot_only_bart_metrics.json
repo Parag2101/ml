@@ -1,0 +1,17 @@
+{
+  "status": "pilot-only",
+  "included_in_comparisons": false,
+  "model": "BART",
+  "checkpoint": "facebook/bart-large-cnn",
+  "revision": "37f520fa929c961707657b28798b30c003dd100b",
+  "dataset": "Prepared Multi-News test split",
+  "examples": 1,
+  "metrics": {
+    "rouge1_f1": 0.2315112540192926,
+    "rouge2_f1": 0.05825242718446602,
+    "rougeL_f1": 0.1157556270096463
+  },
+  "source_report": "reports/multinews/benchmark_report.json",
+  "interpretation": "Historical one-example smoke values only; not a benchmark or generalizable result.",
+  "current_validity_note": "The prior report passed a structural-only gate. Current source provenance, licensing, event-cluster semantics, and cluster-level gold linkage are unverified, so this pilot is not eligible as a valid MDS evaluation result."
+}

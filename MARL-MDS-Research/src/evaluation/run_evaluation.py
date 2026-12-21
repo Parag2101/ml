@@ -26,16 +26,14 @@ from evaluation.reproducibility import write_manifest
 
 
 ABLATIONS = (
-    ("complete", "Complete MARL-MDS"),
-    ("no_a1", "Without Hamilton Packing"),
-    ("no_a2", "Without Cross-Document Aggregation"),
-    ("no_a3", "Without Faithful Generator"),
-    ("no_rl", "Without RL"),
-    ("no_factuality_reward", "Without factuality reward"),
-    ("no_coverage_reward", "Without coverage reward"),
-    ("no_redundancy_penalty", "Without redundancy penalty"),
-    ("no_kl", "Without KL regularization"),
-    ("independent_agents", "Independent rather than cooperative agents"),
+    ("A0", "Complete MARL-MDS"),
+    ("A1", "SFT-only / no RL"),
+    ("A2", "Without Hamilton Packing"),
+    ("A3", "Without Cross-Document Aggregation"),
+    ("A4", "Without generator RL"),
+    ("A5", "Without factuality reward"),
+    ("A6", "Without coverage reward"),
+    ("A7", "Without redundancy penalty"),
 )
 
 
@@ -201,10 +199,11 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
     runtime = runtime_diagnostics()
     measured = evaluation_results or []
     results_measured = any(item["processed"] > 0 for item in measured)
+    pilot_prediction = output_dir / "predictions" / "bart.jsonl"
     report = {
         "status": "partial" if results_measured else "blocked",
-        "experiment_executed": bool(measured),
-        "benchmark_executed": bool(measured),
+        "experiment_executed": results_measured,
+        "benchmark_executed": results_measured,
         "results_measured": results_measured,
         "evaluation_scope": "bounded smoke" if measured else "not run",
         "full_test_evaluation": False,
@@ -220,17 +219,45 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
         "model_status": model_status,
         "metric_status": {
             "rouge": {
-                "status": "measured" if results_measured else "available_not_measured",
+                "status": "measured" if results_measured else "Not Run",
                 "implementation": "src/evaluation/metrics/rouge_metrics.py",
+                "version": "repository implementation; tokenizer/version not externally pinned",
             },
             "bertscore": {
                 "package_installed": importlib.util.find_spec("bert_score") is not None,
-                "status": "not_measured",
+                "status": "Not Run",
                 "reason": "BERTScore encoder inference was not part of this bounded run.",
             },
             "factuality": factuality_status(),
+            "unsupported_claim_rate": {"status": "Not Run", "value": None},
+            "contradiction_rate": {"status": "Not Run", "value": None},
+            "coverage": {"status": "Not Run", "value": None},
+            "redundancy": {"status": "Not Run", "value": None},
+            "diversity": {"status": "Not Run", "value": None},
+            "compression": {"status": "Not Run", "value": None},
+            "latency_throughput_peak_vram": {
+                "status": "Not Run",
+                "reason": "No comparable benchmark batch was executed.",
+            },
+            "paired_bootstrap_ci": {"status": "Not Run"},
+            "multiple_comparison_correction": {"status": "Not Run"},
+            "robustness_slices": {"status": "Not Run"},
+            "human_evaluation": {"status": "Not Run"},
         },
         "baseline_results": measured,
+        "pilot_artifacts": (
+            [{
+                "model": "BART",
+                "prediction_file": str(pilot_prediction),
+                "status": "pilot-only",
+                "included_in_comparison": False,
+                "reason": (
+                    "A one-example smoke artifact is not a benchmark and does not "
+                    "pass the current source-provenance gate."
+                ),
+            }]
+            if pilot_prediction.is_file() else []
+        ),
         "baseline_skip_reasons": [
             {
                 "model": item["model"],
@@ -239,14 +266,15 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
             for item in measured if item["status"] != "measured"
         ],
         "ablation_status": [
-            {"configuration": label, "status": "blocked",
-             "reason": "No trained MARL-MDS checkpoint or measured reward components."}
-            for _, label in ABLATIONS
+            {"id": ablation_id, "configuration": label, "status": "Not Run",
+             "reason": "No verified MDS training data, integrated MARL checkpoint, or saved predictions."}
+            for ablation_id, label in ABLATIONS
         ],
         "training_and_evaluation_warning": (
             "No aggregate or sample result was invented. "
-            "A structurally eligible MDS dataset does not establish model results; "
-            "each checkpoint must load and predictions must be measured."
+            "The prepared splits' structural checks do not establish upstream "
+            "provenance, license, event-cluster semantics, or cluster-gold linkage. "
+            "Each checkpoint must pass preflight and predictions must be measured."
         ),
     }
     (output_dir / "benchmark_report.json").write_text(
@@ -338,56 +366,104 @@ def main() -> int:
                         help="Run bounded local baseline inference; requires --limit.")
     parser.add_argument("--limit", type=int,
                         help="Maximum held-out examples per locally loadable baseline.")
+    parser.add_argument(
+        "--confirm-checkpoint-licenses",
+        action="store_true",
+        help="Confirm each selected checkpoint's license has been reviewed for this use.",
+    )
+    parser.add_argument(
+        "--allow-cpu-smoke",
+        action="store_true",
+        help="Allow exactly one CPU-only pilot example; not a benchmark run.",
+    )
     args = parser.parse_args()
     if args.execute and (args.limit is None or args.limit <= 0):
         parser.error("--execute requires a positive --limit.")
+    if args.allow_cpu_smoke and args.limit != 1:
+        parser.error("--allow-cpu-smoke is limited to exactly one example.")
     gate = validate_newsumm_test_gate(args.test_path, args.manifest)
     dataset = dataset_characteristics(args.test_path)
-    model_status = [validate_checkpoint(spec) for spec in MODEL_SPECS.values()]
-    write_model_configs(args.tables_dir / "model_configurations.csv", model_status)
     contamination_report = contamination(
         args.train,
         args.validation,
         args.test_path,
     )
+    execution_blockers = []
+    runtime = runtime_diagnostics()
+    if args.execute:
+        if gate["status"] != "eligible":
+            execution_blockers.append(
+                f"Dataset provenance gate is {gate['status']}: {gate['reason']}"
+            )
+        if contamination_report["contamination_detected"]:
+            execution_blockers.append("Exact cross-split contamination was detected.")
+        if not args.confirm_checkpoint_licenses:
+            execution_blockers.append(
+                "Checkpoint license review was not explicitly confirmed."
+            )
+        if not runtime["cuda_available"] and not args.allow_cpu_smoke:
+            execution_blockers.append(
+                "CUDA is unavailable; CPU execution requires --allow-cpu-smoke "
+                "and --limit 1."
+            )
+    probe_checkpoints = bool(args.execute and not execution_blockers)
+    model_status = [
+        validate_checkpoint(spec, probe=probe_checkpoints)
+        for spec in MODEL_SPECS.values()
+    ]
+    write_model_configs(args.tables_dir / "model_configurations.csv", model_status)
     evaluation_results = []
     if args.execute:
-        status_by_model = {
-            entry["model"]: entry for entry in model_status
-        }
-        for spec in MODEL_SPECS.values():
-            checkpoint_status = status_by_model[spec.model_id]
-            if not checkpoint_status["loads"]:
-                evaluation_results.append({
+        if execution_blockers:
+            evaluation_results = [
+                {
                     "model": spec.model_id,
                     "checkpoint": spec.checkpoint,
                     "revision": spec.hub_revision,
-                    "status": "skipped",
+                    "status": "Not Run",
                     "processed": 0,
                     "attempted": 0,
                     "failed": 0,
                     "metrics": None,
-                    "reason": checkpoint_status["reason"],
-                })
-                continue
-            try:
-                evaluation_results.append(
-                    evaluate_local_baseline(
-                        spec, args.test_path, args.output_dir, args.limit
+                    "reason": "; ".join(execution_blockers),
+                }
+                for spec in MODEL_SPECS.values()
+            ]
+        else:
+            status_by_model = {entry["model"]: entry for entry in model_status}
+            for spec in MODEL_SPECS.values():
+                checkpoint_status = status_by_model[spec.model_id]
+                if not checkpoint_status["loads"]:
+                    evaluation_results.append({
+                        "model": spec.model_id,
+                        "checkpoint": spec.checkpoint,
+                        "revision": spec.hub_revision,
+                        "status": "Not Run",
+                        "processed": 0,
+                        "attempted": 0,
+                        "failed": 0,
+                        "metrics": None,
+                        "reason": checkpoint_status["reason"],
+                    })
+                    continue
+                try:
+                    evaluation_results.append(
+                        evaluate_local_baseline(
+                            spec, args.test_path, args.output_dir, args.limit
+                        )
                     )
-                )
-            except (ImportError, OSError, RuntimeError, ValueError) as exc:
-                evaluation_results.append({
-                    "model": spec.model_id,
-                    "checkpoint": spec.checkpoint,
-                    "revision": spec.hub_revision,
-                    "status": "failed",
-                    "processed": 0,
-                    "attempted": 0,
-                    "failed": 0,
-                    "metrics": None,
-                    "reason": f"{type(exc).__name__}: {exc}",
-                })
+                except (ImportError, OSError, RuntimeError, ValueError) as exc:
+                    evaluation_results.append({
+                        "model": spec.model_id,
+                        "checkpoint": spec.checkpoint,
+                        "revision": spec.hub_revision,
+                        "status": "failed",
+                        "processed": 0,
+                        "attempted": 0,
+                        "failed": 0,
+                        "metrics": None,
+                        "reason": f"{type(exc).__name__}: {exc}",
+                    })
         results_path = args.tables_dir / "baseline_results.csv"
         results_path.parent.mkdir(parents=True, exist_ok=True)
         with results_path.open("w", newline="", encoding="utf-8") as stream:
@@ -414,7 +490,9 @@ def main() -> int:
         args.output_dir / "reproducibility_report.json",
         dataset_manifest_path=args.manifest,
         test_path=args.test_path,
-        experiment_executed=bool(evaluation_results),
+        experiment_executed=any(
+            item.get("processed", 0) > 0 for item in evaluation_results
+        ),
     )
     report = write_blocked_report(
         args.output_dir, gate, dataset, contamination_report, model_status,

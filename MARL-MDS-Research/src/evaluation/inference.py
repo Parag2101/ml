@@ -6,6 +6,8 @@ import time
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
+from training.provenance import inspect_dataset_provenance
+
 
 class EvaluationGateError(RuntimeError):
     pass
@@ -78,6 +80,24 @@ def validate_newsumm_test_gate(test_path: Path, manifest_path: Path) -> dict[str
                 "reason": (
                     "Verified-MDS test split is empty, contains rows assigned to "
                     "another split, or has missing references."
+                ),
+                "test_used_for_model_selection": False,
+            }
+        provenance = inspect_dataset_provenance(manifest_path, require_clusters=True)
+        if not provenance["verified"]:
+            return {
+                "status": "blocked",
+                "dataset": manifest.get("source", "MDS dataset"),
+                "test_examples": row_count,
+                "documents_per_example": document_count / max(row_count, 1),
+                "wrong_split_rows": wrong_split,
+                "missing_reference_rows": missing_references,
+                "mds_evaluation_valid": False,
+                "source_provenance": provenance,
+                "reason": (
+                    "Structural checks passed, but source provenance, licensing, "
+                    "event-cluster validity, or cluster-level gold linkage is "
+                    "unverified."
                 ),
                 "test_used_for_model_selection": False,
             }

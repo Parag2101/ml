@@ -11,14 +11,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from training.environment_info import training_environment
 from training.jsonl_dataset import DatasetGateError, scan_jsonl
+from training.provenance import inspect_dataset_provenance
 from evaluation.contamination import contamination
 
 
 def audit_splits(train_path: Path, validation_path: Path, output_dir: Path,
-                 test_path: Path | None = None) -> dict[str, Any]:
+                 test_path: Path | None = None,
+                 manifest_path: Path | None = None) -> dict[str, Any]:
+    manifest_path = manifest_path or train_path.parent / "dataset_manifest.json"
+    provenance = inspect_dataset_provenance(manifest_path, require_clusters=True)
     result: dict[str, Any] = {
         "training_started": False,
-        "status": "eligible",
+        "status": "eligible" if provenance["verified"] else "blocked",
+        "dataset_provenance": provenance,
         "training_progress": {
             "epochs_completed": 0,
             "episodes_completed": 0,
@@ -73,6 +78,7 @@ def audit_splits(train_path: Path, validation_path: Path, output_dir: Path,
         f"`{result['execution_environment']['torch_installed']}`, Transformers installed: "
         f"`{result['execution_environment']['transformers_installed']}`",
         f"- **GPU:** {result['execution_environment']['gpu_status']}",
+        f"- **Source provenance:** {provenance['status']} (`{manifest_path}`)",
         "",
         "## Split scans",
         "",
@@ -94,9 +100,14 @@ def audit_splits(train_path: Path, validation_path: Path, output_dir: Path,
     lines.extend([
         "",
         "Only records with at least two documents, an explicit cluster ID, and "
-        "`cluster_ground_truth: true` are admitted. This scan does not infer clusters.",
+        "`cluster_ground_truth: true` are admitted. This scan does not infer clusters. "
+        "Structural eligibility does not establish source provenance or gold-summary linkage.",
         "",
     ])
+    if provenance["blockers"]:
+        lines.extend(["## Provenance blockers", ""])
+        lines.extend(f"- {reason}" for reason in provenance["blockers"])
+        lines.append("")
     if test_path is not None:
         contamination_result = result["contamination"]
         lines.extend([
@@ -124,9 +135,12 @@ def main() -> int:
     parser.add_argument("--train", type=Path, default=Path("data/multinews/train.jsonl"))
     parser.add_argument("--validation", type=Path, default=Path("data/multinews/validation.jsonl"))
     parser.add_argument("--test", type=Path, default=Path("data/multinews/test.jsonl"))
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument("--output-dir", type=Path, default=Path("reports"))
     args = parser.parse_args()
-    result = audit_splits(args.train, args.validation, args.output_dir, args.test)
+    result = audit_splits(
+        args.train, args.validation, args.output_dir, args.test, args.manifest
+    )
     print(json.dumps(result, indent=2))
     return 0 if result["status"] == "eligible" else 2
 

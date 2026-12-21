@@ -6,14 +6,16 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
 from publication.build_publication import (
-    DATASET, _markdown_to_latex, section_files, table_rows,
+    _markdown_to_latex, section_files, table_rows,
 )
 
 
 def test_evidence_values_are_explicit():
-    assert DATASET["verified_clusters"] == 0
-    assert DATASET["test_examples"] == 34553
-    assert DATASET["test_documents_per_example"] == 1.0
+    sections = section_files()
+    assert "NewsSumm is the roadmap-primary dataset" in sections["abstract.md"]
+    assert "41,417/5,240/5,262" in sections["abstract.md"]
+    assert "pilot-only" in sections["results.md"]
+    assert "Source provenance / license" in sections["results.md"]
 
 
 def test_required_manuscript_sections_exist():
@@ -21,6 +23,12 @@ def test_required_manuscript_sections_exist():
     assert "abstract.md" in sections
     assert "limitations.md" in sections
     assert "declarations.md" in sections
+    major_headings = {
+        line for content in sections.values()
+        for line in content.splitlines()
+        if line.startswith("# ") and not line.startswith("# Abstract")
+    }
+    assert len(major_headings) == 10
 
 
 def test_all_23_table_statuses_are_recorded():
@@ -62,3 +70,15 @@ def test_latex_conversion_keeps_tables_citations_and_math():
     assert r"\cite{Beltagy2020,Zaheer2020}" in converted
     assert r"\(x_1\)" in converted
     assert r"\[" in converted and "x_1 = 1" in converted and r"\]" in converted
+
+
+def test_latex_conversion_keeps_wrapped_list_text_in_the_list():
+    converted = _markdown_to_latex(
+        "# Results\n\n- First item\n  continuation text\n\n1. Second item"
+    )
+
+    assert r"\begin{itemize}" in converted
+    assert r"\item First item" in converted
+    assert "continuation text" in converted
+    assert r"\begin{enumerate}" in converted
+    assert r"\item Second item" in converted

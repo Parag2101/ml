@@ -13,7 +13,7 @@ from reinforcement_learning.credit_assignment import (
 from reinforcement_learning.environment import A3GenerationEnvironment
 from training.check_training_data import audit_splits
 from training.jsonl_dataset import DatasetGateError, IndexedJsonlDataset, scan_jsonl
-from training.sft_trainer import SFTConfig, _tokenize_batch
+from training.sft_trainer import SFTConfig, SFTTrainer, _tokenize_batch
 
 
 def _record(document_text="Article text.", split="train", verified=False, documents=1):
@@ -139,6 +139,45 @@ def test_training_gate_blocks_cross_split_contamination(tmp_path):
     assert result["status"] == "blocked"
     assert result["contamination"]["contamination_detected"] is True
     assert result["contamination"]["train_test_overlap"] > 0
+
+
+def test_sft_preflight_reports_provenance_and_cpu_blockers(tmp_path, monkeypatch):
+    import training.sft_trainer as sft_module
+
+    train = tmp_path / "train.jsonl"
+    validation = tmp_path / "validation.jsonl"
+    train.write_text(json.dumps(_record()) + "\n", encoding="utf-8")
+    validation.write_text(
+        json.dumps(_record(split="validation")) + "\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        sft_module,
+        "training_environment",
+        lambda: {
+            "cuda_available": False,
+            "device": "cpu",
+            "gpu_status": "CUDA unavailable; CPU execution selected",
+        },
+    )
+    config = SFTConfig(
+        model_name="test-model",
+        train_path=train,
+        validation_path=validation,
+        output_dir=tmp_path / "output",
+        dataset_manifest_path=tmp_path / "missing_manifest.json",
+        mode="single_document_sft",
+    )
+
+    with pytest.raises(DatasetGateError):
+        SFTTrainer(config).run()
+
+    blocked = json.loads(
+        (tmp_path / "output" / "training_blocked.json").read_text(encoding="utf-8")
+    )
+    assert blocked["training_started"] is False
+    assert "dataset_provenance" in blocked["blockers"]
+    assert "hardware" in blocked["blockers"]
+    assert blocked["splits"] == {}
 
 
 def test_sft_tokenizer_truncates_and_counts_long_inputs(tmp_path):

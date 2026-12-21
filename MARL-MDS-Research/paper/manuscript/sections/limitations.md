@@ -1,13 +1,13 @@
-# 13. Limitations
+# 7. Limitations
 
-- The NewsSumm release lacks verified MDS clusters.
-- Agent 3 has no trained checkpoint.
-- PyTorch, Transformers and GPU tooling are unavailable.
-- External datasets were not independently licensed or split-verified.
-- Factuality evaluators are absent.
-- The exact contamination detector reports normalized source-text and
-  example-ID overlap but does not detect all semantic near-duplicates.
-- Human evaluation remains pending.
-- Baseline parameter counts and loadability were not verified.
-- No claim of publication to a named journal can be made until journal
-  author guidelines are selected.
+- NewsSumm cluster membership and cluster-gold linkage are unverified.
+- Multi-News source files and authoritative license evidence are absent.
+- A1/A2 are heuristic; A3 has no SFT/RL checkpoint; the trainer is not wired
+  end-to-end to the three inference agents.
+- CUDA/GPU is unavailable; full training and comparable benchmark runs are
+  `Not Run`.
+- NLI/factuality and blinded human evaluation are `Not Run`.
+- Exact overlap checks do not prove semantic deduplication.
+- The roadmap PDF is absent from the workspace; exact required subsection
+  alignment and journal style are therefore unverified.
+- Author-specific metadata remains `[AUTHOR TO CONFIRM]`.

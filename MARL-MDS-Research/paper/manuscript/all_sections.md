@@ -1,20 +1,16 @@
 # Abstract
 
-This manuscript describes MARL-MDS, an integrated architecture for
-multi-document abstractive summarization with a Hamilton Packing Agent,
-a cross-document aggregation Agent and a Faithful Generator Agent.
-The repository implements deterministic evidence packing, exact entity
-alignment, cross-document attention, fallback generation, PPO/REINFORCE
-actor-critic interfaces, reward components and data gates. NewsSumm is a
-single-document dataset without verified event clusters. Separate prepared
-Multi-News JSONL files contain 41,417 train, 5,240 validation and 5,262 test
-rows and pass structural and exact-overlap checks; however, their upstream
-source files are absent, so provenance was not independently reverified.
-No production SFT/RL training or full-test comparison was run. One BART
-test-example smoke prediction and ROUGE scores are saved, but are not a
-benchmark. No claim of improved quality, factuality or efficiency is made.
-The work is an architecture and integrity-gate prototype, not an
-experimentally established MARL-MDS system.
+This paper audits MARL-MDS, a prototype comprising deterministic evidence
+packing, heuristic cross-document analysis, a generator interface, and
+training/evaluation utilities. NewsSumm is the roadmap-primary dataset;
+the checked-in workbook does not independently establish event clusters
+or cluster-level gold-summary linkage. Prepared Multi-News files are a
+separate active-checkout candidate with 41,417/5,240/5,262 train/validation/
+test rows and zero measured exact split overlap. Upstream provenance,
+licensing, cluster semantics, and gold linkage remain unverified, so the
+MDS gate blocks training and evaluation. No production SFT/RL run, trained
+MARL-MDS checkpoint, full baseline comparison, or ablation was completed.
+One BART example is pilot-only. No comparative performance claim is made.
 
 **Keywords:** multi-document summarization; reinforcement learning;
 multi-agent learning; factual consistency; evidence alignment;
@@ -29,36 +25,32 @@ content and readability. Multi-document summarization adds the need to
 select evidence across articles, reconcile shared and conflicting claims,
 retain provenance and produce a coherent abstractive summary.
 
-## 1.2 Evidence from this repository
+## 1.2 Dataset roles and evidence boundary
 
-NewsSumm is suitable for article-summary experimentation only as released.
-It contains no verified event identifiers or cluster-level reference
-summaries. Separate prepared Multi-News JSONL files are present and pass
-the local multi-document schema and exact-overlap gates, but the upstream
-source files are absent, so their provenance was not independently
-reverified. Neither dataset status is treated as evidence of trained-model
-quality.
+The roadmap identifies NewsSumm as the primary research target. Its Zenodo
+record describes Indian-English multi-document news summarization, but the
+checked-in workbook does not provide verified event-cluster membership or
+cluster-level gold linkage. The active checkout separately contains prepared
+Multi-News splits; their structure can be checked, but upstream files and
+authoritative source/license evidence are absent. These datasets are not
+silently treated as interchangeable.
 
 ## 1.3 Research objectives
 
-The architecture was implemented as an explicit sequential pipeline.
-It is designed to permit future verified MDS training, not to claim that
-training or evaluation has occurred. The research objective is to provide
-a scientifically bounded framework for evidence selection, cross-document
-fusion, faithful generation and cooperative policy optimization.
+The architecture is an explicit sequential inference pipeline. The default
+A1/A2 behavior is heuristic; A3 provides generator interfaces and optional
+fallbacks. The repository does not establish an end-to-end trainable
+cooperative policy or claim that production training has occurred.
 
 ## 1.4 Contributions
 
 The implemented contributions are:
 
-1. a structural multi-document eligibility and split-contamination gate;
-2. deterministic, provenance-preserving A1 packing;
-3. exact cross-document entity and temporal alignment;
-4. optional generator fallback with explicit limitations;
-5. PPO, GAE, REINFORCE, actor-critic, KL and checkpoint interfaces;
-6. a missing-component reward policy that refuses fabricated scores;
-7. a benchmark execution gate and split-contamination detector; and
-8. reproducible evidence manifests, tables and human-evaluation protocol.
+1. deterministic A1 packing and heuristic A2 cross-document analysis;
+2. explicit gates for dataset provenance, cluster/gold evidence, hardware,
+   checkpoints, and split contamination;
+3. RL/reward interfaces that are kept distinct from completed training; and
+4. an integrity-first record of measured, pilot-only, and `Not Run` results.
 
 No experimental contribution is claimed because no training or model
 comparison was executed.
@@ -71,16 +63,24 @@ gap-sentence generation [Zhang2020]; T5 formulates language tasks as text
 generation [Raffel2020]. LED and BigBird address long-document context
 through more efficient attention [Beltagy2020,Zaheer2020]. PRIMERA provides
 multi-document pretraining by entity-based sentence masking [Xiao2022].
-Multi-News is a verified multi-document dataset with explicit source groups
-[Fabbri2019], unlike the released NewsSumm schema.
+The published Multi-News dataset is a multi-document summarization resource
+[Fabbri2019], but that fact does not independently verify the provenance or
+cluster/gold linkage of prepared files in this checkout. NewsSumm is the
+roadmap-primary Indian-English target [Motghare2025]. A prior publication
+describes IndoSumm and CoheraText [MotghareAgarwalAgrawal2026]; its data and
+results are prior work, not MARL-MDS evidence. `SAGE-MDS RL` and
+`CoheraText-RL` are historical roadmap aliases; this manuscript uses only
+the current model name MARL-MDS.
 
-PPO is a clipped policy-gradient method for stable language or control
-optimization [Schulman2017]. However, the repository implements PPO
-interfaces only; it does not include a completed training run. The
-contribution therefore is architectural and methodological rather than an
-established empirical advance.
+PPO is a clipped policy-gradient method [Schulman2017]. Repository RL
+utilities do not constitute a verified PPO run: no training factory wires
+the production A1/A2/A3 inference flow to learned policies, no MARL-MDS
+checkpoint exists, and SFT/KL anchoring is disabled. The repository makes
+no established empirical or novelty claim.
 
-# 3. Problem Formulation
+# 3. Methodology
+
+## 3.1 Formalization
 
 Let source cluster \(D=\{d_1,\ldots,d_m\}\), selected evidence
 \(E\subseteq D\), and human reference \(S^*\). The architecture decomposes
@@ -126,32 +126,47 @@ A_t=\delta_t+(\gamma\lambda)A_{t+1},\qquad
 These equations are implementation specifications, not evidence of a
 trained model.
 
-# 4. Proposed MARL-MDS Architecture
+# 3. Methodology
 
-## 4.1 A1 Hamilton Packing
+## 3.2 MARL-MDS modules
+
+### A1 Hamilton Packing
 
 A1 segments sentences, estimates salience, filters redundancy and
 applies a budget-aware greedy policy. The deterministic policy is in
 `src/agents/hamilton_packing/selection_policy.py`.
 
-## 4.2 A2 Cross-Document Aggregation
+### A2 Cross-Document Aggregation
 
 A2 aligns normalized entity surface forms, preserves publication-date
 features and computes cross-document attention. Numeric disagreements
 and different dates are retained as unresolved candidates.
 
-## 4.3 A3 Faithful Generator
+### A3 Faithful Generator
 
 A3 optionally loads an encoder-decoder checkpoint and generates a
 summary. If no model runtime is available, it uses an explicitly labeled
 extractive fallback. The pilot output is not RL training or abstractive
 model performance.
 
-# 5. Reinforcement Learning Framework
+These figures illustrate the intended software flow; they are not empirical
+results.
 
-The Agent 3 module implements PPO, REINFORCE, actor-critic, GAE,
+![Figure 1. Overall MARL-MDS architecture (design illustration)](../figures/figure_1_overall_architecture.png)
+![Figure 2. Agent communication (design illustration)](../figures/figure_2_agent_communication.png)
+![Figure 3. Hamilton packing (design illustration)](../figures/figure_3_hamilton_packing.png)
+![Figure 4. Cross-document aggregation (design illustration)](../figures/figure_4_cross_document_aggregation.png)
+![Figure 5. Faithful generator (design illustration)](../figures/figure_5_faithful_generator.png)
+![Figure 6. RL workflow (design illustration)](../figures/figure_6_rl_workflow.png)
+![Figure 7. Reward architecture (design illustration)](../figures/figure_7_reward_architecture.png)
+![Figure 8. End-to-end pipeline (design illustration)](../figures/figure_8_end_to_end_pipeline.png)
+
+## 3.3 Reinforcement learning and anchoring
+
+Generic RL modules include PPO/REINFORCE and actor-critic utilities, GAE,
 discounted returns, action masking, checkpoint/RNG recovery and
-shared/local reward mixing. The PPO configuration sets
+shared/local reward helpers. They are not wired into a trainable A1/A2/A3
+system. The PPO configuration sets
 `clip_epsilon=0.2`, `value_coefficient=0.5`,
 `entropy_coefficient=0.01`, `kl_coefficient=0.02`, and
 `max_gradient_norm=0.5`.
@@ -161,150 +176,153 @@ The reward interface defines weights of 0.30 ROUGE, 0.20 semantic,
 It refuses to compute a combined reward if a required component is missing.
 Thus no weight combination is presented as an observed experimental result.
 
-No RL checkpoint exists, no epoch or episode was completed, and the
-training gate has not led to training. Prepared Multi-News data passes
-structural checks, but source provenance is not independently verified.
+No production RL checkpoint exists and no data-backed MARL episode was
+completed. KL/SFT anchoring and self-healing decoding are disabled pending
+implementation and verification. The dataset provenance gate blocks use.
 
-# 6. Experimental Setup
+# 4. Experimental Protocol
 
-## 6.1 NewsSumm
+## 4.1 NewsSumm
 
-The workbook contains 348,766 rows and has no verified event clusters.
-Its records are single-document and are not used as MDS data.
+NewsSumm is the roadmap-primary dataset and is described by Zenodo record
+17670865 as Indian-English multi-document news summarization. The checked-in
+workbook contains article-summary rows; event-cluster membership and
+cluster-level reference linkage are not verified. It is not admitted for
+MDS training/evaluation.
 
-## 6.2 Prepared Multi-News files
+## 4.2 Active Multi-News checkout
 
-The checked-in prepared files contain 41,417 train, 5,240 validation and
-5,262 test rows. All train and validation rows pass the MDS schema gate;
-the exact train/validation, train/test and validation/test overlap counts
-are zero. The manifest identifies Hugging Face `alexfabbri/multi_news` as
-the source, but the upstream files needed to reproduce this preparation
-are absent from the workspace. Source authenticity has therefore not
-been independently reverified. No training was run.
+Prepared Multi-News JSONL contains 41,417 train, 5,240 validation, and 5,262
+test rows. Exact overlap checks report zero intersecting train/validation,
+train/test, and validation/test keys. The split manifest records file sizes,
+row counts, and SHA-256 values. Upstream files and authoritative license
+evidence are absent; event-cluster semantics and cluster-gold linkage are
+unverified. Therefore it fails the full provenance gate.
 
-## 6.3 Baselines
+## 4.3 Baselines
 
-Candidate baselines are BART, PEGASUS, T5, LED, PRIMERA and
-BigBird-Pegasus. Checkpoint names and context limits are recorded in
-`outputs/tables/model_configurations.csv`. A single BART smoke prediction
-was measured; no full-test comparison was run, and all baseline score
-cells remain `NOT RUN`.
+The requested matrix is PEGASUS, BART, T5, PRIMERA, LED, BigBird-Pegasus,
+and MARL-MDS. Full-test runs are `Not Run`. Pretrained model checkpoints
+must pass local/network, license, adaptation, and hardware preflight before
+loading; MARL-MDS has no trained checkpoint.
 
-## 6.4 Hardware
+## 4.4 Hardware
 
-Python 3.12.10, PyTorch 2.15.0+cpu and Transformers were available.
-CUDA was unavailable and execution used CPU; GPU memory and GPU throughput
-were not measured.
+Python 3.12.10 and PyTorch 2.15.0+cpu were observed. CUDA is unavailable,
+GPU count is zero, and GPU VRAM is `N/A`; the execution mode is CPU-only.
+Full SFT/RL and comparable baseline runs were not executed.
 
-# 7. Evaluation Metrics
+## 4.5 Evaluation measures and metric status
 
-ROUGE-n precision, recall and F1 and ROUGE-L are implemented over
-case-folded word tokens. BERTScore and embedding similarity are optional
-and were not measured in the current run. The BERTScore package is
-installed, but no BERTScore evaluation was executed.
-Factuality, entity, event, key-fact and numerical-fact coverage require
-validated evaluator implementations. Coherence, redundancy, repetition,
-compression ratio and readability are clearly defined proxies and are not
-evidence of human judgment.
+Repository code includes custom ROUGE-1/2/L/Lsum, optional BERTScore,
+lexical coverage/redundancy/compression proxies, and paired bootstrap,
+permutation, and Holm utilities. These implementations do not constitute
+measured benchmark results. BERTScore, NLI/factuality, unsupported and
+contradiction rates, broad coverage/diversity, robustness slices, efficiency
+across models, confidence intervals, corrected tests, and human evaluation
+are `Not Run` or `N/A`. The one-example BART ROUGE artifact is pilot-only.
+Metric implementations/versions must be recorded with future predictions.
 
-Statistical utilities implement paired percentile bootstrap, paired
-permutation testing, Holm-Bonferroni correction and paired Cohen's dz.
-No p-value or confidence interval is reported without aligned predictions.
+# 5. Results
 
-# 8. Results
+No full-test model benchmark, production SFT/RL, or A0-A7 ablation was
+executed. The current gate blocks benchmark eligibility because data
+provenance and cluster/gold linkage are unverified.
 
-No full-test model benchmark was executed. One BART test-example smoke
-prediction is recorded separately and must not be interpreted as a
-comparative result.
-
-| Item | Result |
-|---|---|
-| Prepared Multi-News rows (train/validation/test) | 41,417 / 5,240 / 5,262 |
-| Multi-News schema gate | Eligible; upstream provenance not independently reverified |
+| Item | Measured result |
+|---|---:|
+| Multi-News split rows (train/validation/test) | 41,417 / 5,240 / 5,262 |
 | Exact train/validation, train/test, validation/test overlap | 0 / 0 / 0 |
-| Production SFT/RL training and checkpoints | NOT RUN / none |
-| BART smoke, N=1, ROUGE-1/2/L F1 | 0.2315 / 0.0583 / 0.1158 |
-| BART smoke latency / input truncated | 25.13 s / yes |
-| Full-test baseline comparison, BERTScore, factuality, ablations and significance | NOT RUN |
+| Source provenance / license / cluster-gold verification | Not Run |
+| Production SFT/RL and MARL-MDS checkpoint | Not Run / none |
+| Full seven-model benchmark and A0-A7 | Not Run |
+| BART ROUGE-1/2/L F1, one example | 0.2315 / 0.0583 / 0.1158 (pilot-only) |
+| BERTScore, NLI/factuality, efficiency, statistics, human evaluation | Not Run |
 
-The pilot prediction is saved in `reports/multinews/predictions/bart.jsonl`;
-its source is `reports/multinews/benchmark_report.json`. No quality or
-generalization claim should be inferred from this one example.
+The pilot values are historical one-example smoke metrics and are not
+eligible as a validated MDS benchmark. No generalization, superiority, or
+causal ablation claim is made.
 
-# 9. Ablation Study
+## 5.2 Ablation status
 
-Ablation configurations for A1, A2, A3, RL, factuality, coverage,
-redundancy, KL and independent agents are specified, but no controlled
-retraining was performed. All ablations are `NOT RUN`; no performance
-values are reported.
+A0 (complete system), A1 (SFT-only/no RL), A2 (without Hamilton Packing),
+A3 (without Cross-Document Aggregation), A4 (without generator RL), A5
+(without factuality reward), A6 (without coverage reward), and A7 (without
+redundancy penalty) are all `Not Run`. No valid training data, integrated
+MARL checkpoint, component-switch protocol, or saved predictions are
+available. KL sensitivity and independent-agent comparisons are separate
+future analyses, not additional completed ablations.
 
-# 10. Statistical Analysis
+## 5.3 Statistical analysis status
 
-Paired bootstrap, permutation, Holm-Bonferroni and paired Cohen's dz
-implementations exist. They cannot be applied to a performance comparison
-until every model produces predictions on exactly the same valid test
-examples.
+Paired bootstrap CIs, paired significance tests, Holm correction, and
+effect sizes are `Not Run`. Utilities exist, but no aligned, provenance-
+verified prediction files are available for a model comparison.
 
-# 11. Qualitative Analysis
+## 5.4 Qualitative and human-evaluation status
 
-One BART test-example prediction is saved as a smoke artifact; there is no
-full prediction set or multi-model qualitative comparison. The repository
-does not present this example as a benchmark.
+One historical BART test example is available as pilot-only evidence. It
+does not pass the current MDS provenance gate and is not presented as a
+representative case study. Blinded human evaluation and inter-annotator
+agreement are `Not Run`.
 
-# 12. Discussion
+# 6. Discussion
 
-The strongest defensible result is that the prepared Multi-News files pass
-structural and exact-overlap checks, while their upstream provenance remains
-unverified. The architecture separation of packing, aggregation and
-generation is engineered and testable, but no cooperative-RL benefit was
-demonstrated.
+The source establishes a modular inference prototype and testable helper
+interfaces, not an empirically validated MARL-MDS system. Multi-News exact
+split overlap is zero, but this does not establish source authenticity,
+license, cluster semantics, or cluster-level gold references. NewsSumm
+remains the primary target but needs a verified cluster mapping. No
+cooperative-RL benefit or comparative quality result was demonstrated.
 
-The current Multi-News contamination scan found zero exact overlap across
-split pairs. Historical NewsSumm overlap findings apply only to that
-single-document dataset; near-duplicate leakage in Multi-News remains
-unverified.
+# 7. Limitations
 
-# 13. Limitations
+- NewsSumm cluster membership and cluster-gold linkage are unverified.
+- Multi-News source files and authoritative license evidence are absent.
+- A1/A2 are heuristic; A3 has no SFT/RL checkpoint; the trainer is not wired
+  end-to-end to the three inference agents.
+- CUDA/GPU is unavailable; full training and comparable benchmark runs are
+  `Not Run`.
+- NLI/factuality and blinded human evaluation are `Not Run`.
+- Exact overlap checks do not prove semantic deduplication.
+- The roadmap PDF is absent from the workspace; exact required subsection
+  alignment and journal style are therefore unverified.
+- Author-specific metadata remains `[AUTHOR TO CONFIRM]`.
 
-- The NewsSumm release lacks verified MDS clusters.
-- Agent 3 has no trained checkpoint.
-- PyTorch, Transformers and GPU tooling are unavailable.
-- External datasets were not independently licensed or split-verified.
-- Factuality evaluators are absent.
-- The exact contamination detector reports normalized source-text and
-  example-ID overlap but does not detect all semantic near-duplicates.
-- Human evaluation remains pending.
-- Baseline parameter counts and loadability were not verified.
-- No claim of publication to a named journal can be made until journal
-  author guidelines are selected.
+# 8. Conclusion
 
-# 14. Conclusion
+MARL-MDS is a prototype, not a validated MDS model. The next valid
+experimental step is to verify the NewsSumm or Multi-News provenance,
+license, event clusters, and cluster-level gold references; then freeze
+the split, integrate and train the agents, and run a common seven-model
+protocol before making performance claims.
 
-MARL-MDS currently constitutes a reproducible architectural and
-training-interface framework, not a validated multi-document
-summarization model. Future work must begin with a verified MDS dataset,
-train and checkpoint all components, validate all baselines in a common
-environment, isolate held-out test data and run paired statistical
-analysis before claiming experimental improvement.
+# 9. Data and Code Availability
 
-# 15. Data and Code Availability
+NewsSumm is described by Zenodo record 17670865 (DOI
+10.5281/zenodo.17670865; CC BY 4.0). The checked-in workbook's cluster
+structure and cluster-level gold linkage remain unverified. Multi-News
+prepared split hashes, row counts, and sizes are in
+`data/multinews/dataset_manifest.json`; upstream files are not checked in
+and source/license/cluster/gold provenance is unverified. Code is in the
+repository. No trained MARL-MDS checkpoint is available.
 
-NewsSumm is sourced from Zenodo record 17670865, version 1.0.0,
-under CC BY 4.0. The repository retains the original workbook unchanged.
-Implementation and report paths are listed in the evidence manifest.
-No trained model checkpoint is available.
+# 10. Declarations
 
-# 16. Ethical Considerations
+## 10.1 Ethics
 
-The project does not treat source provenance as a guaranteed factuality
-guarantee. Summaries require source attribution, factual review and
-responsible presentation. Dataset licensing and news-source rights must
-be respected. Human annotation requires informed consent and safe data
-handling if the protocol is conducted.
+News content can contain errors, sensitive events, and publication bias.
+Source attribution is not a factuality guarantee. Future use requires
+verified dataset rights, privacy review where applicable, factual review,
+and responsible presentation. Any human study requires prior ethics
+review and informed consent; no human evaluation was run.
 
-# 17. Declarations
+# 10. Declarations
 
-Author affiliations, funding, conflicts of interest and individual
-contributions were not supplied and are therefore not asserted.
-Generative-AI assistance does not replace author responsibility for
-scientific review.
+## 10.2 Author and funding declarations
+
+Authors and affiliations: [AUTHOR TO CONFIRM]. Contributions: [AUTHOR TO
+CONFIRM]. Funding: [AUTHOR TO CONFIRM]. Conflicts of interest: [AUTHOR TO
+CONFIRM]. AI usage: [AUTHOR TO CONFIRM; disclose tools and their use].
+Ethics approval: [AUTHOR TO CONFIRM if human-subject work is later conducted].
+No affiliation or author-specific disclosure is inferred from cited prior work.

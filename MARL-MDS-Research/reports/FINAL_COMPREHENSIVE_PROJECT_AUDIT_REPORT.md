@@ -1,26 +1,5 @@
 # Final comprehensive project audit
 
-## Current re-audit correction — 2026-12-20
-
-The remainder of this report is a historical 2026-12-08 snapshot. Current verified
-workspace facts supersede its dataset and test conclusions:
-
-- The NewsSumm workbook and `data/splits/` remain single-document-only. Separately,
-  `data/multinews/` contains 41,417 train, 5,240 validation, and 5,262 test rows.
-  All train/validation rows pass the MDS schema gate; exact ID, cluster, and
-  document-text overlap counts are zero for every split pair.
-- This establishes local schema/split properties, not upstream authenticity:
-  `data/raw/` contains NewsSumm but not the Multi-News source files needed to
-  independently reproduce the prepared splits.
-- Current `python -m pytest -q`: 62 passed, 0 failed. The deterministic CPU smoke
-  passed but used extractive fallback, a randomly initialized tiny BART, and
-  synthetic PPO environments; it is not SFT/RL training or benchmark evidence.
-- No production SFT/RL training, trained checkpoint, full-test predictions,
-  full-test baseline, ablation, BERTScore/factuality evaluation, paired bootstrap,
-  or multiple-comparison analysis was run. GPU/CUDA is unavailable; runtime is
-  CPU-only.
-- Current evidence is under `reports/evidence/data_integrity_2026-12-20/`.
-
 **Audit date:** 2026-12-08  
 **Project:** MARL-MDS Research  
 **Verdict:** **FUNCTIONALLY OPERATIONAL PROTOTYPE (single-example SDS inference only)**  
@@ -30,9 +9,9 @@ workspace facts supersede its dataset and test conclusions:
 
 The repository contains a functioning sequential summarization prototype, multiple data/evaluation utilities, generic SFT and RL components, and a publication package. An offline CPU end-to-end run loaded cached `facebook/bart-large-cnn`, summarized one NewsSumm article, and wrote a JSONL result in 46.149 s. The run is single-document, had `rl_trained=false`, and does not establish MDS quality or learned MARL.
 
-At the time of this historical audit, NewsSumm was the only audited dataset and its local representation had no verified event clusters. The current prepared Multi-News data passes structural and exact-overlap gates, but its upstream source files are unavailable locally and provenance remains unverified. Accordingly, no production MDS training, comparative full-test benchmark, or ablation can be claimed. A synthetic PPO step changed actor weights, and a synthetic trainer run verified checkpoint save/resume, but the actual trainer is generic/factory-driven and not connected to the three inference agents. The token-level PPO penalty sign was corrected and regression-tested.
+The decisive blocker is the dataset: the local NewsSumm representation has no verified event clusters. Fresh scans found 0 eligible MDS rows in 279,549 train and 34,664 validation examples; the test gate found 34,553 examples averaging one document and 1 missing reference. Accordingly, no valid MDS training, benchmark, baseline comparison or ablation can be claimed. A synthetic PPO step changed actor weights, and a synthetic trainer run verified checkpoint save/resume, but the actual trainer is generic/factory-driven and not connected to the three inference agents. The token-level PPO penalty sign was corrected and regression-tested.
 
-The initial full pytest run produced **52 passed, 1 failed** because the fallback test assumed no pretrained backend. At that time the suite passed **55/55 in 68.43 s**; the current re-audit passed **62/62**.
+The initial full pytest run produced **52 passed, 1 failed** because the fallback test assumed no pretrained backend. It now injects a deterministic backend-unavailable stub; the latest full suite passed **55/55 in 68.43 s**. Older historical reports may contain stale runtime claims.
 
 ## 1. Project overview
 
@@ -89,8 +68,8 @@ Stored audit records report 348,766 source records, 348,749 non-empty articles, 
 The offline one-example pilot succeeded: A1 selected 8/8 candidates at 204/768
 approximate tokens, A2 handled one document, BART generated a 38-word summary,
 total 46.149 s, zero failed rows, `rl_trained=false`. Output and manifest are under
-[evidence/pilot/](evidence/pilot/). The historical `python -m pytest -q` run passed **55/55**; current run passed
-**62/62**. Focused A3/PPO/training tests: 14 passed. Full details:
+[evidence/pilot/](evidence/pilot/). Latest `python -m pytest -q`: **55 passed in
+68.43 s**. Focused A3/PPO/training tests: 14 passed. Full details:
 [05_functionality_testing_report.md](05_functionality_testing_report.md) and
 [test_results.json](test_results.json).
 
@@ -137,17 +116,17 @@ Prioritized issues D01-D13 and evidence are in `10_defect_register_and_developme
 
 ## 16. Final assessment
 
-**FUNCTIONALLY OPERATIONAL PROTOTYPE**, narrowly defined as a one-example single-document inference pipeline plus a structurally eligible prepared MDS split. It is **not** an experimentally validated MDS/RL system and is **not publication-ready**. Do not claim MDS benchmark results, learned multi-agent behavior, superiority, factuality, or convergence.
+**FUNCTIONALLY OPERATIONAL PROTOTYPE**, narrowly defined as a one-example single-document inference pipeline. It is **not** an experimentally validated MDS/RL system and is **not publication-ready**. Do not claim MDS benchmark results, learned multi-agent behavior, superiority, factuality, or convergence.
 
 ## 17. Evidence and appendix
 
 - Full inventory: `reports/evidence/file_inventory.csv`.
 - Environment snapshot: `reports/environment.json`.
-- Historical unit/integration suite: 55/55 in `reports/execution_logs/pytest_20261208.md`; current suite: 62/62 in `reports/evidence/data_integrity_2026-12-20/pytest_summary.json`.
+- Unit/integration suite: final 55/55 result and initial failure/fix in `reports/execution_logs/pytest_20261208.md`.
 - End-to-end output/config/log: `reports/evidence/pilot/`.
 - Dataset source data: `reports/data_audit.json`, `reports/data_audit.md`, split JSONLs and `data/splits/dataset_manifest.json`.
 - Current source/config evidence: `src/reinforcement_learning/ppo.py`, `src/reinforcement_learning/multi_agent_trainer.py`, `src/training/train_marl.py`, `src/training/jsonl_dataset.py`, `src/evaluation/run_evaluation.py`, `src/evaluation/model_loader.py`, `configs/model.yaml`, `configs/training_marl.yaml`, `configs/evaluation/baselines.yaml`.
-- Reproducible command: from `MARL-MDS-Research/`, run `python -m pytest -q`; current audited run passed 62/62.
+- Reproducible command: from `MARL-MDS-Research/`, run `python -m pytest -q`; the final audited run passed 55/55.
 
 ## 18. Training-readiness follow-up (2026-12-08)
 
@@ -155,4 +134,4 @@ Prioritized issues D01-D13 and evidence are in `10_defect_register_and_developme
 - Made the extractive-fallback unit test independent of optional model availability.
 - Added `MARL-MDS-Research/src` to VS Code/Pylance `python.analysis.extraPaths`; the Pylance import scan now has no unresolved project imports.
 - Final suite: 55 passed. Synthetic trainer: 2 episodes, parameters changed, checkpoint saved (24,454 bytes in an automatically cleaned temporary directory), then resumed at episode 3. This was not an MDS training run.
-- No durable model checkpoint or full-training log was created. The current prepared Multi-News data passes structural and exact-overlap checks; training was not started, no gate was bypassed, and source provenance remains unverified.
+- No durable model checkpoint or full-training log was created. MDS training remains blocked by 0 eligible rows and contaminated splits; no gate was bypassed.

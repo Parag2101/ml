@@ -1,0 +1,37 @@
+roadmap_primary:
+  id: newsumm_zenodo_17670865
+  name: NewsSumm
+  role: primary_research_target
+  language: Indian English
+  source: https://doi.org/10.5281/zenodo.17670865
+  local_artifact: data/raw/NewsSumm Dataset.xlsx
+  cluster_validation: not_verified
+  mds_training_enabled: false
+  blocker: >
+    The checked-in workbook contains article-summary rows without verified
+    event-cluster membership or cluster-level gold-summary linkage.
+
+active_checkout:
+  id: multinews_prepared_checkout
+  name: Multi-News
+  role: prepared_checkout_candidate
+  source_manifest: data/multinews/dataset_manifest.json
+  splits:
+    train: data/multinews/train.jsonl
+    validation: data/multinews/validation.jsonl
+    test: data/multinews/test.jsonl
+  structural_split_checks: passed
+  source_provenance: unverified
+  cluster_gold_linkage: unverified
+  training_enabled: false
+  blocker: >
+    Upstream source files and authoritative license evidence are absent;
+    do not treat row-level cluster flags as independent source verification.
+
+optional_checks:
+  cnn_dailymail:
+    status: Not Run
+    reason: No frozen split/license verification recorded.
+  newsroom:
+    status: Not Run
+    reason: No frozen split/license verification recorded.

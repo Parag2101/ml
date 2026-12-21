@@ -1,4 +1,5 @@
 import json
+import hashlib
 import sys
 from pathlib import Path
 
@@ -76,6 +77,46 @@ def test_verified_mds_gate_rejects_wrong_split_and_missing_reference(tmp_path):
     assert result["mds_evaluation_valid"] is False
     assert result["wrong_split_rows"] == 1
     assert result["missing_reference_rows"] == 1
+
+
+def test_verified_mds_gate_blocks_unverified_source_provenance(tmp_path):
+    source = tmp_path / "source.txt"
+    source.write_text("source bytes", encoding="utf-8")
+    test = tmp_path / "test.jsonl"
+    test.write_text(json.dumps({
+        "example_id": "1",
+        "cluster_id": "event-1",
+        "cluster_ground_truth": True,
+        "documents": [{"text": "Article one"}, {"text": "Article two"}],
+        "reference_summary": "Reference",
+        "split": "test",
+    }) + "\n", encoding="utf-8")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "strict_group_disjoint": True,
+        "source": "prepared test data",
+        "source_files": {
+            source.name: {
+                "bytes": source.stat().st_size,
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            }
+        },
+        "provenance": {
+            "source_files_available": True,
+            "source_file_hashes_verified": True,
+            "source_provenance_verified": False,
+            "license_verified": False,
+            "cluster_structure_verified": False,
+            "cluster_gold_verified": False,
+        },
+    }), encoding="utf-8")
+
+    result = validate_newsumm_test_gate(test, manifest)
+
+    assert result["status"] == "blocked"
+    assert result["mds_evaluation_valid"] is False
+    assert result["source_provenance"]["source_file_hashes_match"] is True
+    assert result["source_provenance"]["verified"] is False
 
 
 def test_inference_recorder_limits_attempts_and_reports_truncation(tmp_path):

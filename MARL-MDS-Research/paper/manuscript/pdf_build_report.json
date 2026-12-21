@@ -1,0 +1,18 @@
+{
+  "output_pdf": "C:\\Users\\HP\\Desktop\\project\\personal\\ml\\MARL-MDS-Research\\MARL-MDS_manuscript.pdf",
+  "html_source": "C:\\Users\\HP\\Desktop\\project\\personal\\ml\\MARL-MDS-Research\\paper\\manuscript\\main.html",
+  "renderer": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "method": "Markdown-to-HTML rendered with headless Chromium",
+  "tex_compiler_available": false,
+  "latexmk_command": "latexmk -pdf -interaction=nonstopmode main.tex (Not Run: unavailable)",
+  "pages": 13,
+  "pdf_signature": "PASS",
+  "broken_images": [],
+  "unresolved_citations": [],
+  "render_exit_code": 0,
+  "render_stdout": "",
+  "render_stderr": "[16116:16572:1221/104532.526:ERROR:components\\named_mojo_ipc_server\\named_mojo_server_endpoint_connector_win.cc:200] Failed to claim pipe name plugin_browser_pipe_Default_; another process may already own it: Access is denied. (0x5)\n[16116:9396:1221/104533.666:ERROR:chrome\\browser\\task_manager\\providers\\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a \"Renderer\" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.\n[16116:9396:1221/104534.395:ERROR:chrome\\browser\\task_manager\\providers\\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a \"Renderer\" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.\n[16116:9396:1221/104534.508:ERROR:chrome\\browser\\task_manager\\providers\\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a \"Renderer\" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.\n[16116:9396:1221/104534.877:ERROR:chrome\\browser\\task_manager\\providers\\fallback_task_provider.cc:126] Every renderer should have at least one task provided by a primary task provider. If a \"Renderer\" fallback task is shown, it is a bug. If you have repro steps, please file a new bug and tag it as a dependency of crbug.com/40528867.\n537206 bytes written to file C:\\Users\\HP\\Desktop\\project\\personal\\ml\\MARL-MDS-Research\\marl_mds_j67bg6pu.pdf",
+  "warnings": [
+    "LaTeX toolchain unavailable; documented local HTML/PDF fallback used."
+  ]
+}

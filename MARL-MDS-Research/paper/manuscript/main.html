@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>MARL-MDS manuscript</title>
+<style>
+@page { size: A4; margin: 18mm; }
+body { font: 10.5pt/1.45 Georgia, 'Times New Roman', serif; color: #111; }
+h1 { font-size: 19pt; margin-top: 1.4em; page-break-after: avoid; }
+h2 { font-size: 15pt; margin-top: 1.2em; page-break-after: avoid; }
+h3 { font-size: 12pt; page-break-after: avoid; }
+p { text-align: justify; orphans: 3; widows: 3; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed;
+         font-size: 9pt; page-break-inside: avoid; }
+th, td { border: 1px solid #888; padding: 4px; overflow-wrap: anywhere; }
+figure { margin: 1em auto; text-align: center; page-break-inside: avoid; }
+img { max-width: 92%; max-height: 225mm; object-fit: contain; }
+figcaption { font-size: 9pt; }
+li { margin: 0.25em 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8pt; }
+.reference { page-break-inside: avoid; }
+code { font-size: 9pt; }
+</style></head><body><h1>Abstract</h1>
+<p>This paper audits MARL-MDS, a prototype comprising deterministic evidence packing, heuristic cross-document analysis, a generator interface, and training/evaluation utilities. NewsSumm is the roadmap-primary dataset; the checked-in workbook does not independently establish event clusters or cluster-level gold-summary linkage. Prepared Multi-News files are a separate active-checkout candidate with 41,417/5,240/5,262 train/validation/ test rows and zero measured exact split overlap. Upstream provenance, licensing, cluster semantics, and gold linkage remain unverified, so the MDS gate blocks training and evaluation. No production SFT/RL run, trained MARL-MDS checkpoint, full baseline comparison, or ablation was completed. One BART example is pilot-only. No comparative performance claim is made.</p>
+<p><strong>Keywords:</strong> multi-document summarization; reinforcement learning; multi-agent learning; factual consistency; evidence alignment; abstractive summarization</p>
+<h1>1. Introduction</h1>
+<h2>1.1 Background</h2>
+<p>Automatic summarization condenses source information while preserving content and readability. Multi-document summarization adds the need to select evidence across articles, reconcile shared and conflicting claims, retain provenance and produce a coherent abstractive summary.</p>
+<h2>1.2 Dataset roles and evidence boundary</h2>
+<p>The roadmap identifies NewsSumm as the primary research target. Its Zenodo record describes Indian-English multi-document news summarization, but the checked-in workbook does not provide verified event-cluster membership or cluster-level gold linkage. The active checkout separately contains prepared Multi-News splits; their structure can be checked, but upstream files and authoritative source/license evidence are absent. These datasets are not silently treated as interchangeable.</p>
+<h2>1.3 Research objectives</h2>
+<p>The architecture is an explicit sequential inference pipeline. The default A1/A2 behavior is heuristic; A3 provides generator interfaces and optional fallbacks. The repository does not establish an end-to-end trainable cooperative policy or claim that production training has occurred.</p>
+<h2>1.4 Contributions</h2>
+<p>The implemented contributions are:</p>
+<ol>
+<li>deterministic A1 packing and heuristic A2 cross-document analysis;</li>
+<li>explicit gates for dataset provenance, cluster/gold evidence, hardware,</li>
+<p class="continuation">checkpoints, and split contamination;</p>
+<li>RL/reward interfaces that are kept distinct from completed training; and</li>
+<li>an integrity-first record of measured, pilot-only, and <code>Not Run</code> results.</li>
+</ol>
+<p>No experimental contribution is claimed because no training or model comparison was executed.</p>
+<h1>2. Related Work</h1>
+<p>Encoder-decoder summarization systems provide important baselines. BART uses denoising sequence-to-sequence pretraining [Lewis2020]; PEGASUS uses gap-sentence generation [Zhang2020]; T5 formulates language tasks as text generation [Raffel2020]. LED and BigBird address long-document context through more efficient attention [Beltagy2020,Zaheer2020]. PRIMERA provides multi-document pretraining by entity-based sentence masking [Xiao2022]. The published Multi-News dataset is a multi-document summarization resource [Fabbri2019], but that fact does not independently verify the provenance or cluster/gold linkage of prepared files in this checkout. NewsSumm is the roadmap-primary Indian-English target [Motghare2025]. A prior publication describes IndoSumm and CoheraText [MotghareAgarwalAgrawal2026]; its data and results are prior work, not MARL-MDS evidence. <code>SAGE-MDS RL</code> and <code>CoheraText-RL</code> are historical roadmap aliases; this manuscript uses only the current model name MARL-MDS.</p>
+<p>PPO is a clipped policy-gradient method [Schulman2017]. Repository RL utilities do not constitute a verified PPO run: no training factory wires the production A1/A2/A3 inference flow to learned policies, no MARL-MDS checkpoint exists, and SFT/KL anchoring is disabled. The repository makes no established empirical or novelty claim.</p>
+<h1>3. Methodology</h1>
+<h2>3.1 Formalization</h2>
+<p>Let source cluster \(D=\{d_1,\ldots,d_m\}\), selected evidence \(E\subseteq D\), and human reference \(S^*\). The architecture decomposes the MDS task into:</p>
+<p>\[ E=\pi_{A1}(D),\qquad Z=\pi_{A2}(E),\qquad S\sim \pi_{A3}(\cdot\mid Z). \]</p>
+<p>For a sentence cost \(l_i\), remaining budget \(B\), salience score \(q_i\), and source-diversity bonus \(\delta\), A1 greedily maximizes the implemented utility</p>
+<p>\[ i^*=\arg\max_{i:l_i\le B} \frac{q_i+\delta\mathbf 1[u_i\text{ unseen}]}{l_i}. \]</p>
+<p>For normalized representations \(q_i,k_j\), cross-document attention is</p>
+<p>\[ a_{ij}=\operatorname{softmax}_{j:d_i\ne d_j} \left(\frac{\cos(q_i,k_j)}{T}\right),\qquad h_i=\sum_j a_{ij}v_j. \]</p>
+<p>For implemented PPO, the clipped objective uses</p>
+<p>\[ L^{CLIP}=\mathbb E_t[ -\min(r_t(\theta)A_t, \operatorname{clip}(r_t(\theta),1-\epsilon,1+\epsilon)A_t)], \]</p>
+<p>with GAE</p>
+<p>\[ A_t=\delta_t+(\gamma\lambda)A_{t+1},\qquad \delta_t=r_t+\gamma V(s_{t+1})-V(s_t). \]</p>
+<p>These equations are implementation specifications, not evidence of a trained model.</p>
+<h1>3. Methodology</h1>
+<h2>3.2 MARL-MDS modules</h2>
+<h3>A1 Hamilton Packing</h3>
+<p>A1 segments sentences, estimates salience, filters redundancy and applies a budget-aware greedy policy. The deterministic policy is in <code>src/agents/hamilton_packing/selection_policy.py</code>.</p>
+<h3>A2 Cross-Document Aggregation</h3>
+<p>A2 aligns normalized entity surface forms, preserves publication-date features and computes cross-document attention. Numeric disagreements and different dates are retained as unresolved candidates.</p>
+<h3>A3 Faithful Generator</h3>
+<p>A3 optionally loads an encoder-decoder checkpoint and generates a summary. If no model runtime is available, it uses an explicitly labeled extractive fallback. The pilot output is not RL training or abstractive model performance.</p>
+<p>These figures illustrate the intended software flow; they are not empirical results.</p>
+<figure><img src="../figures/figure_1_overall_architecture.png" alt="Figure 1. Overall MARL-MDS architecture (design illustration)"><figcaption>Figure 1. Overall MARL-MDS architecture (design illustration)</figcaption></figure>
+<figure><img src="../figures/figure_2_agent_communication.png" alt="Figure 2. Agent communication (design illustration)"><figcaption>Figure 2. Agent communication (design illustration)</figcaption></figure>
+<figure><img src="../figures/figure_3_hamilton_packing.png" alt="Figure 3. Hamilton packing (design illustration)"><figcaption>Figure 3. Hamilton packing (design illustration)</figcaption></figure>
+<figure><img src="../figures/figure_4_cross_document_aggregation.png" alt="Figure 4. Cross-document aggregation (design illustration)"><figcaption>Figure 4. Cross-document aggregation (design illustration)</figcaption></figure>
+<figure><img src="../figures/figure_5_faithful_generator.png" alt="Figure 5. Faithful generator (design illustration)"><figcaption>Figure 5. Faithful generator (design illustration)</figcaption></figure>
+<figure><img src="../figures/figure_6_rl_workflow.png" alt="Figure 6. RL workflow (design illustration)"><figcaption>Figure 6. RL workflow (design illustration)</figcaption></figure>
+<figure><img src="../figures/figure_7_reward_architecture.png" alt="Figure 7. Reward architecture (design illustration)"><figcaption>Figure 7. Reward architecture (design illustration)</figcaption></figure>
+<figure><img src="../figures/figure_8_end_to_end_pipeline.png" alt="Figure 8. End-to-end pipeline (design illustration)"><figcaption>Figure 8. End-to-end pipeline (design illustration)</figcaption></figure>
+<h2>3.3 Reinforcement learning and anchoring</h2>
+<p>Generic RL modules include PPO/REINFORCE and actor-critic utilities, GAE, discounted returns, action masking, checkpoint/RNG recovery and shared/local reward helpers. They are not wired into a trainable A1/A2/A3 system. The PPO configuration sets <code>clip_epsilon=0.2</code>, <code>value_coefficient=0.5</code>, <code>entropy_coefficient=0.01</code>, <code>kl_coefficient=0.02</code>, and <code>max_gradient_norm=0.5</code>.</p>
+<p>The reward interface defines weights of 0.30 ROUGE, 0.20 semantic, 0.25 factuality, 0.15 coverage, 0.05 redundancy and 0.05 length. It refuses to compute a combined reward if a required component is missing. Thus no weight combination is presented as an observed experimental result.</p>
+<p>No production RL checkpoint exists and no data-backed MARL episode was completed. KL/SFT anchoring and self-healing decoding are disabled pending implementation and verification. The dataset provenance gate blocks use.</p>
+<h1>4. Experimental Protocol</h1>
+<h2>4.1 NewsSumm</h2>
+<p>NewsSumm is the roadmap-primary dataset and is described by Zenodo record 17670865 as Indian-English multi-document news summarization. The checked-in workbook contains article-summary rows; event-cluster membership and cluster-level reference linkage are not verified. It is not admitted for MDS training/evaluation.</p>
+<h2>4.2 Active Multi-News checkout</h2>
+<p>Prepared Multi-News JSONL contains 41,417 train, 5,240 validation, and 5,262 test rows. Exact overlap checks report zero intersecting train/validation, train/test, and validation/test keys. The split manifest records file sizes, row counts, and SHA-256 values. Upstream files and authoritative license evidence are absent; event-cluster semantics and cluster-gold linkage are unverified. Therefore it fails the full provenance gate.</p>
+<h2>4.3 Baselines</h2>
+<p>The requested matrix is PEGASUS, BART, T5, PRIMERA, LED, BigBird-Pegasus, and MARL-MDS. Full-test runs are <code>Not Run</code>. Pretrained model checkpoints must pass local/network, license, adaptation, and hardware preflight before loading; MARL-MDS has no trained checkpoint.</p>
+<h2>4.4 Hardware</h2>
+<p>Python 3.12.10 and PyTorch 2.15.0+cpu were observed. CUDA is unavailable, GPU count is zero, and GPU VRAM is <code>N/A</code>; the execution mode is CPU-only. Full SFT/RL and comparable baseline runs were not executed.</p>
+<h2>4.5 Evaluation measures and metric status</h2>
+<p>Repository code includes custom ROUGE-1/2/L/Lsum, optional BERTScore, lexical coverage/redundancy/compression proxies, and paired bootstrap, permutation, and Holm utilities. These implementations do not constitute measured benchmark results. BERTScore, NLI/factuality, unsupported and contradiction rates, broad coverage/diversity, robustness slices, efficiency across models, confidence intervals, corrected tests, and human evaluation are <code>Not Run</code> or <code>N/A</code>. The one-example BART ROUGE artifact is pilot-only. Metric implementations/versions must be recorded with future predictions.</p>
+<h1>5. Results</h1>
+<p>No full-test model benchmark, production SFT/RL, or A0-A7 ablation was executed. The current gate blocks benchmark eligibility because data provenance and cluster/gold linkage are unverified.</p>
+<table><thead><tr>
+<th>Item</th>
+<th>Measured result</th>
+</tr></thead><tbody>
+<tr>
+<td>Multi-News split rows (train/validation/test)</td>
+<td>41,417 / 5,240 / 5,262</td>
+</tr>
+<tr>
+<td>Exact train/validation, train/test, validation/test overlap</td>
+<td>0 / 0 / 0</td>
+</tr>
+<tr>
+<td>Source provenance / license / cluster-gold verification</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>Production SFT/RL and MARL-MDS checkpoint</td>
+<td>Not Run / none</td>
+</tr>
+<tr>
+<td>Full seven-model benchmark and A0-A7</td>
+<td>Not Run</td>
+</tr>
+<tr>
+<td>BART ROUGE-1/2/L F1, one example</td>
+<td>0.2315 / 0.0583 / 0.1158 (pilot-only)</td>
+</tr>
+<tr>
+<td>BERTScore, NLI/factuality, efficiency, statistics, human evaluation</td>
+<td>Not Run</td>
+</tr>
+</tbody></table>
+<p>The pilot values are historical one-example smoke metrics and are not eligible as a validated MDS benchmark. No generalization, superiority, or causal ablation claim is made.</p>
+<h2>5.2 Ablation status</h2>
+<p>A0 (complete system), A1 (SFT-only/no RL), A2 (without Hamilton Packing), A3 (without Cross-Document Aggregation), A4 (without generator RL), A5 (without factuality reward), A6 (without coverage reward), and A7 (without redundancy penalty) are all <code>Not Run</code>. No valid training data, integrated MARL checkpoint, component-switch protocol, or saved predictions are available. KL sensitivity and independent-agent comparisons are separate future analyses, not additional completed ablations.</p>
+<h2>5.3 Statistical analysis status</h2>
+<p>Paired bootstrap CIs, paired significance tests, Holm correction, and effect sizes are <code>Not Run</code>. Utilities exist, but no aligned, provenance- verified prediction files are available for a model comparison.</p>
+<h2>5.4 Qualitative and human-evaluation status</h2>
+<p>One historical BART test example is available as pilot-only evidence. It does not pass the current MDS provenance gate and is not presented as a representative case study. Blinded human evaluation and inter-annotator agreement are <code>Not Run</code>.</p>
+<h1>6. Discussion</h1>
+<p>The source establishes a modular inference prototype and testable helper interfaces, not an empirically validated MARL-MDS system. Multi-News exact split overlap is zero, but this does not establish source authenticity, license, cluster semantics, or cluster-level gold references. NewsSumm remains the primary target but needs a verified cluster mapping. No cooperative-RL benefit or comparative quality result was demonstrated.</p>
+<h1>7. Limitations</h1>
+<ul>
+<li>NewsSumm cluster membership and cluster-gold linkage are unverified.</li>
+<li>Multi-News source files and authoritative license evidence are absent.</li>
+<li>A1/A2 are heuristic; A3 has no SFT/RL checkpoint; the trainer is not wired</li>
+<p class="continuation">end-to-end to the three inference agents.</p>
+<li>CUDA/GPU is unavailable; full training and comparable benchmark runs are</li>
+<p class="continuation"><code>Not Run</code>.</p>
+<li>NLI/factuality and blinded human evaluation are <code>Not Run</code>.</li>
+<li>Exact overlap checks do not prove semantic deduplication.</li>
+<li>The roadmap PDF is absent from the workspace; exact required subsection</li>
+<p class="continuation">alignment and journal style are therefore unverified.</p>
+<li>Author-specific metadata remains <code>[AUTHOR TO CONFIRM]</code>.</li>
+</ul>
+<h1>8. Conclusion</h1>
+<p>MARL-MDS is a prototype, not a validated MDS model. The next valid experimental step is to verify the NewsSumm or Multi-News provenance, license, event clusters, and cluster-level gold references; then freeze the split, integrate and train the agents, and run a common seven-model protocol before making performance claims.</p>
+<h1>9. Data and Code Availability</h1>
+<p>NewsSumm is described by Zenodo record 17670865 (DOI 10.5281/zenodo.17670865; CC BY 4.0). The checked-in workbook&#x27;s cluster structure and cluster-level gold linkage remain unverified. Multi-News prepared split hashes, row counts, and sizes are in <code>data/multinews/dataset_manifest.json</code>; upstream files are not checked in and source/license/cluster/gold provenance is unverified. Code is in the repository. No trained MARL-MDS checkpoint is available.</p>
+<h1>10. Declarations</h1>
+<h2>10.1 Ethics</h2>
+<p>News content can contain errors, sensitive events, and publication bias. Source attribution is not a factuality guarantee. Future use requires verified dataset rights, privacy review where applicable, factual review, and responsible presentation. Any human study requires prior ethics review and informed consent; no human evaluation was run.</p>
+<h1>10. Declarations</h1>
+<h2>10.2 Author and funding declarations</h2>
+<p>Authors and affiliations: [AUTHOR TO CONFIRM]. Contributions: [AUTHOR TO CONFIRM]. Funding: [AUTHOR TO CONFIRM]. Conflicts of interest: [AUTHOR TO CONFIRM]. AI usage: [AUTHOR TO CONFIRM; disclose tools and their use]. Ethics approval: [AUTHOR TO CONFIRM if human-subject work is later conducted]. No affiliation or author-specific disclosure is inferred from cited prior work.</p><h1>References</h1>
+<section class="reference"><h3>Lewis2020</h3><pre>title={BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension},
+  author={Lewis, Mike and Liu, Yinhan and Goyal, Naman and Ghazvininejad, Marjan and Mohamed, Abdelrahman and Levy, Omer and Stoyanov, Ves and Zettlemoyer, Luke},
+  year={2019},
+  eprint={1910.13461},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL}</pre></section>
+<section class="reference"><h3>Zhang2020</h3><pre>title={PEGASUS: Pre-training with Extracted Gap-sentences for Abstractive Summarization},
+  author={Zhang, Jingqing and Zhao, Yao and Saleh, Mohammad and Liu, Peter J.},
+  year={2019},
+  eprint={1912.08777},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL}</pre></section>
+<section class="reference"><h3>Raffel2020</h3><pre>title={Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer},
+  author={Raffel, Colin and Shazeer, Noam and Roberts, Adam and Lee, Katherine and Narang, Sharan and Matena, Michael and Zhou, Yanqi and Li, Wei and Liu, Peter J.},
+  journal={Journal of Machine Learning Research},
+  volume={21},
+  number={140},
+  pages={1--67},
+  year={2020}</pre></section>
+<section class="reference"><h3>Beltagy2020</h3><pre>title={Longformer: The Long-Document Transformer},
+  author={Beltagy, Iz and Peters, Matthew E. and Cohan, Arman},
+  journal={arXiv preprint arXiv:2004.05150},
+  year={2020}</pre></section>
+<section class="reference"><h3>Xiao2022</h3><pre>title={PRIMERA: Pyramid-based Masked Sentence Pre-training for Multi-document Summarization},
+  author={Xiao, Wen and Beltagy, Iz and Carenini, Giuseppe and Cohan, Arman},
+  journal={arXiv preprint arXiv:2110.08499},
+  year={2022}</pre></section>
+<section class="reference"><h3>Zaheer2020</h3><pre>title={Big Bird: Transformers for Longer Sequences},
+  author={Zaheer, Manzil and Guruganesh, Guru and Dubey, Avinava and others},
+  journal={arXiv preprint arXiv:2007.14062},
+  year={2020}</pre></section>
+<section class="reference"><h3>Schulman2017</h3><pre>title={Proximal Policy Optimization Algorithms},
+  author={Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  journal={arXiv preprint arXiv:1707.06347},
+  year={2017}</pre></section>
+<section class="reference"><h3>Fabbri2019</h3><pre>title={Multi-News: A Large-Scale Multi-Document Summarization Dataset and Abstractive Hierarchical Model},
+  author={Fabbri, Alexander R. and Li, Irene and She, Tianwei and Li, Suyi and Radev, Dragomir R.},
+  booktitle={Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics},
+  year={2019},
+  pages={1074--1084}</pre></section>
+<section class="reference"><h3>Lin2004</h3><pre>title={ROUGE: A Package for Automatic Evaluation of Summaries},
+  author={Lin, Chin-Yew},
+  booktitle={Text Summarization Branches Out},
+  year={2004},
+  pages={74--81}</pre></section>
+<section class="reference"><h3>Devlin2019</h3><pre>title={BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  author={Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
+  booktitle={Proceedings of NAACL-HLT},
+  year={2019},
+  pages={4171--4186}</pre></section>
+<section class="reference"><h3>Motghare2025</h3><pre>title={NewsSumm: The World&#x27;s Largest Human-Annotated Multi-Document News Summarization Dataset for Indian English},
+  author={Motghare, Manish},
+  publisher={Zenodo},
+  year={2025},
+  doi={10.5281/zenodo.17670865},
+  note={Version 1.0.0; CC BY 4.0}</pre></section>
+<section class="reference"><h3>MotghareAgarwalAgrawal2026</h3><pre>title={Summarizing India&#x27;s News: IndoSumm and CoheraText for Multi-Document Abstractive Summarization},
+  author={Motghare, Manish and Agarwal, Megha and Agrawal, Avinash},
+  journal={IETE Technical Review},
+  pages={1--20},
+  year={2026},
+  doi={10.1080/02564602.2026.2703143}</pre></section></body></html>

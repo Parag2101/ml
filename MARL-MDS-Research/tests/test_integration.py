@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 from coordination.orchestrator import build_orchestrator
 
@@ -50,5 +52,11 @@ def test_multi_document_interface_does_not_assert_gold_cluster():
     })
     assert result["document_count"] == 2
     assert result["aggregation"]["document_count"] == 2
+    evidence = result["aggregation"]["fused_evidence"]["items"]
+    attention = np.asarray(result["aggregation"]["attention_matrix"])
+    assert len(evidence) >= 2
+    assert attention.shape == (len(evidence), len(evidence))
+    assert np.isfinite(attention).all()
+    assert {item["document_id"] for item in evidence} == {"doc-a", "doc-b"}
     assert result["cluster_id"] is None
     assert result["mds_evaluation_valid"] is False

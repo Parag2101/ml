@@ -1,4 +1,4 @@
-# 3. Methodology
+## 3.2 MARL-MDS modules
 
 ## 3.2 MARL-MDS modules
 

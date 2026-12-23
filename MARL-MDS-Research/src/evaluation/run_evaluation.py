@@ -199,6 +199,14 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
     runtime = runtime_diagnostics()
     measured = evaluation_results or []
     results_measured = any(item["processed"] > 0 for item in measured)
+    checkpoint_probes = [
+        item for item in model_status if item["model"] != "MARL-MDS"
+    ]
+    checkpoint_probe_status = (
+        "Not Run"
+        if all(item["status"] == "Not Run" for item in checkpoint_probes)
+        else "completed"
+    )
     pilot_prediction = output_dir / "predictions" / "bart.jsonl"
     report = {
         "status": "partial" if results_measured else "blocked",
@@ -217,6 +225,7 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
         ],
         "runtime": runtime,
         "model_status": model_status,
+        "checkpoint_probe_status": checkpoint_probe_status,
         "metric_status": {
             "rouge": {
                 "status": "measured" if results_measured else "Not Run",
@@ -295,8 +304,12 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
         "",
         "- MARL-MDS has no trained checkpoint.",
         f"- Verified MDS gate: `{gate['status']}` ({gate['dataset']}).",
-        f"- Locally loadable baseline checkpoints: "
-        f"{sum(bool(item['loads']) for item in model_status)}/{len(model_status) - 1}.",
+        (
+            "- Baseline checkpoint probes: `Not Run`."
+            if checkpoint_probe_status == "Not Run" else
+            f"- Locally loadable baseline checkpoints: "
+            f"{sum(bool(item['loads']) for item in model_status)}/{len(model_status) - 1}."
+        ),
         f"- Torch: `{runtime['torch_installed']}`; Transformers: `{runtime['transformers_installed']}`.",
         f"- Execution device: `{runtime['device']}`; GPU: "
         f"`{runtime['gpu_model'] or 'unavailable'}`.",

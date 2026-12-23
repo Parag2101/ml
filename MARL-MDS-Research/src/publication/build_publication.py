@@ -190,8 +190,8 @@ def evidence_manifest() -> str:
 | Runtime is Python 3.12.10 and PyTorch CPU-only; CUDA/GPU unavailable | `reports/environment.json` | Measured |
 | A1/A2/A3 are implemented inference modules with heuristic limitations and no integrated learned-agent training | `src/agents/`; `src/coordination/orchestrator.py`; `src/training/train_marl.py` | Implemented partially |
 | PPO/REINFORCE helpers and reward components are interfaces/smoke-tested, not production MDS training | `src/reinforcement_learning/`; `src/rewards/`; `reports/03_reinforcement_learning_audit.md` | Not Run |
-| One BART example exists as pilot-only evidence and is excluded from benchmark comparisons | `reports/multinews/predictions/bart.jsonl`; `reports/multinews/benchmark_report.json` | pilot-only |
-| Full seven-model benchmark, A0-A7, BERTScore/NLI, robustness, statistics, and human evaluation | Active evaluation reports | Not Run |
+| One BART example exists as pilot-only evidence and is excluded from benchmark comparisons | `reports/multinews/predictions/bart.jsonl`; `reports/multinews/pilot_only_bart_metrics.json` | pilot-only |
+| Current seven-model gate, A0-A7, BERTScore/NLI, robustness, statistics, and human evaluation | `reports/multinews/roadmap3_audit/benchmark_report.json`; `reports/multinews/roadmap3_audit/ablation_report.json` | Not Run |
 | Author identity, affiliations, funding, COI, and AI-use declaration | `paper/manuscript/sections/declarations.md` | [AUTHOR TO CONFIRM] |
 
 ## Claim boundary
@@ -277,6 +277,12 @@ results are prior work, not MARL-MDS evidence. `SAGE-MDS RL` and
 `CoheraText-RL` are historical roadmap aliases; this manuscript uses only
 the current model name MARL-MDS.
 
+The Crossref record for the cited prior article lists Manish Motghare,
+Megha Agarwal, and Avinash Agrawal as its authors, reports affiliations
+there to Nagpur University and Stanford University, and records Suvidha
+Foundation NGO as a funder. This metadata describes that prior article only;
+it does not establish this manuscript's authors, affiliations, or funding.
+
 PPO is a clipped policy-gradient method [Schulman2017]. Repository RL
 utilities do not constitute a verified PPO run: no training factory wires
 the production A1/A2/A3 inference flow to learned policies, no MARL-MDS
@@ -329,7 +335,7 @@ A_t=\\delta_t+(\\gamma\\lambda)A_{t+1},\\qquad
 
 These equations are implementation specifications, not evidence of a
 trained model.""",
-        "proposed_architecture.md": """# 3. Methodology
+        "proposed_architecture.md": """## 3.2 MARL-MDS modules
 
 ## 3.2 MARL-MDS modules
 
@@ -507,13 +513,13 @@ Source attribution is not a factuality guarantee. Future use requires
 verified dataset rights, privacy review where applicable, factual review,
 and responsible presentation. Any human study requires prior ethics
 review and informed consent; no human evaluation was run.""",
-        "declarations.md": """# 10. Declarations
+        "declarations.md": """## 10.2 Author and funding declarations
 
-## 10.2 Author and funding declarations
-
-Authors and affiliations: [AUTHOR TO CONFIRM]. Contributions: [AUTHOR TO
-CONFIRM]. Funding: [AUTHOR TO CONFIRM]. Conflicts of interest: [AUTHOR TO
-CONFIRM]. AI usage: [AUTHOR TO CONFIRM; disclose tools and their use].
+Authors and affiliations, including any CMU affiliation or relationship:
+[AUTHOR TO CONFIRM]. Contributions: [AUTHOR TO CONFIRM]. Funding: [AUTHOR
+TO CONFIRM]. Conflicts of interest: [AUTHOR TO CONFIRM]. AI usage:
+[AUTHOR TO CONFIRM; state whether GPT-5.3 or any other generative-AI tool
+was used and describe the scope; this audit does not assert GPT-5.3 use].
 Ethics approval: [AUTHOR TO CONFIRM if human-subject work is later conducted].
 No affiliation or author-specific disclosure is inferred from cited prior work.""",
     }
@@ -623,7 +629,7 @@ def references_bib() -> str:
 def table_rows() -> list[dict[str, str]]:
     return [
         {"number": 1, "title": "Dataset roles and provenance", "status": "partial",
-         "source": "reports/benchmark_report.json"},
+         "source": "configs/datasets.yaml"},
         {"number": 2, "title": "Prepared Multi-News split statistics", "status": "measured",
          "source": "data/multinews/dataset_manifest.json"},
         {"number": 3, "title": "Existing summarization approaches", "status": "partial",
@@ -643,21 +649,21 @@ def table_rows() -> list[dict[str, str]]:
         {"number": 10, "title": "Training configuration", "status": "Not Run",
          "source": "reports/training_gate.md"},
         {"number": 11, "title": "Main ROUGE comparison", "status": "Not Run",
-         "source": "reports/benchmark_report.json"},
+         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
         {"number": 12, "title": "Semantic comparison", "status": "Not Run",
-         "source": "reports/benchmark_report.json"},
+         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
         {"number": 13, "title": "Factual consistency", "status": "Not Run",
-         "source": "reports/benchmark_report.json"},
+         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
         {"number": 14, "title": "Content coverage", "status": "Not Run",
-         "source": "reports/benchmark_report.json"},
+         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
         {"number": 15, "title": "Coherence and redundancy", "status": "Not Run",
-         "source": "reports/benchmark_report.json"},
+         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
         {"number": 16, "title": "Computational efficiency", "status": "Not Run",
-         "source": "reports/reproducibility_report.json"},
+         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
         {"number": 17, "title": "Dataset-wise comparison", "status": "Not Run",
-         "source": "reports/benchmark_report.json"},
+         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
         {"number": 18, "title": "A0-A7 ablation study", "status": "Not Run",
-         "source": "reports/ablation_report.json"},
+         "source": "reports/multinews/roadmap3_audit/ablation_report.json"},
         {"number": 19, "title": "Statistical significance", "status": "Not Run",
          "source": "reports/statistical_analysis.md"},
         {"number": 20, "title": "Human evaluation", "status": "Not Run",
@@ -665,7 +671,7 @@ def table_rows() -> list[dict[str, str]]:
         {"number": 21, "title": "Qualitative examples", "status": "pilot-only",
          "source": "reports/qualitative_analysis.md"},
         {"number": 22, "title": "Failure analysis", "status": "Not Run",
-         "source": "reports/benchmark_report.json"},
+         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
         {"number": 23, "title": "Reproducibility configuration", "status": "partial",
          "source": "reports/environment.json"},
     ]

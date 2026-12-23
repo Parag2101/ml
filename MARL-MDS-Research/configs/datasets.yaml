@@ -2,10 +2,13 @@ roadmap_primary:
   id: newsumm_zenodo_17670865
   name: NewsSumm
   role: primary_research_target
+  task: native_multi_document_summarization
   language: Indian English
   source: https://doi.org/10.5281/zenodo.17670865
   local_artifact: data/raw/NewsSumm Dataset.xlsx
-  cluster_validation: not_verified
+  source_license: CC BY 4.0
+  source_checksum_verified: true
+  cluster_validation: Not Run
   mds_training_enabled: false
   blocker: >
     The checked-in workbook contains article-summary rows without verified
@@ -15,6 +18,7 @@ active_checkout:
   id: multinews_prepared_checkout
   name: Multi-News
   role: prepared_checkout_candidate
+  task: multi_document_candidate
   source_manifest: data/multinews/dataset_manifest.json
   splits:
     train: data/multinews/train.jsonl
@@ -22,6 +26,9 @@ active_checkout:
     test: data/multinews/test.jsonl
   structural_split_checks: passed
   source_provenance: unverified
+  source_file_hash_match: Not Run
+  source_license: Not Run
+  native_event_cluster_verification: Not Run
   cluster_gold_linkage: unverified
   training_enabled: false
   blocker: >
@@ -31,7 +38,11 @@ active_checkout:
 optional_checks:
   cnn_dailymail:
     status: Not Run
+    task: single_document_summarization_only
+    mds_training_enabled: false
     reason: No frozen split/license verification recorded.
   newsroom:
     status: Not Run
+    task: single_document_summarization_only
+    mds_training_enabled: false
     reason: No frozen split/license verification recorded.

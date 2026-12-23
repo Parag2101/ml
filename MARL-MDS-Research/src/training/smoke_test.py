@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -23,6 +24,79 @@ from reinforcement_learning.policy import build_actor_critic
 from reinforcement_learning.ppo import PPOConfig
 from training.check_training_data import audit_splits
 from training.environment_info import training_environment
+
+
+def _write_synthetic_fixture(root: Path) -> dict[str, Path]:
+    source = root / "fixture_source.txt"
+    source.write_text(
+        "Synthetic smoke fixture only; not research data.",
+        encoding="utf-8",
+    )
+    examples = {
+        "train": (
+            "train-1",
+            "A city council approved a transit budget.",
+            "City council approved transit funding.",
+        ),
+        "validation": (
+            "validation-1",
+            "A school board approved a library budget.",
+            "School board approved library funding.",
+        ),
+        "test": (
+            "test-1",
+            "A parks board approved a playground budget.",
+            "Parks board approved playground funding.",
+        ),
+    }
+    split_paths = {}
+    for split, (example_id, text, summary) in examples.items():
+        path = root / f"{split}.jsonl"
+        record = {
+            "example_id": example_id,
+            "cluster_id": f"cluster-{split}",
+            "cluster_ground_truth": True,
+            "split": split,
+            "documents": [
+                {
+                    "document_id": f"{split}-a",
+                    "source": "Synthetic A",
+                    "date": "2026-01-01",
+                    "text": text,
+                },
+                {
+                    "document_id": f"{split}-b",
+                    "source": "Synthetic B",
+                    "date": "2026-01-02",
+                    "text": text,
+                },
+            ],
+            "reference_summary": summary,
+        }
+        path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+        split_paths[split] = path
+    manifest = {
+        "source": "Synthetic smoke fixture only; not research data",
+        "strict_group_disjoint": True,
+        "source_files": {
+            source.name: {
+                "bytes": source.stat().st_size,
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            }
+        },
+        "provenance": {
+            "source_files_available": True,
+            "source_file_hashes_verified": True,
+            "source_provenance_verified": True,
+            "license_verified": True,
+            "cluster_structure_verified": True,
+            "cluster_gold_verified": True,
+        },
+    }
+    (root / "dataset_manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8"
+    )
+    return split_paths
 
 
 class _UnavailableBackbone:
@@ -57,10 +131,11 @@ def _pipeline_result(example: dict[str, Any], seed: int) -> dict[str, Any]:
     return pipeline.run(example)
 
 
-def _run_tiny_seq2seq_update(temp_dir: Path) -> dict[str, Any]:
+def _run_tiny_seq2seq_update(temp_dir: Path, seed: int) -> dict[str, Any]:
     import torch
     from transformers import BartConfig, BartForConditionalGeneration
 
+    torch.manual_seed(seed)
     config = BartConfig(
         vocab_size=64,
         d_model=32,
@@ -194,14 +269,22 @@ def run_smoke(train: Path, validation: Path, test: Path, output_dir: Path,
     )
     with tempfile.TemporaryDirectory(prefix="marl-mds-smoke-") as directory:
         temp_dir = Path(directory)
-        seq2seq = _run_tiny_seq2seq_update(temp_dir)
+        seq2seq = _run_tiny_seq2seq_update(temp_dir, seed)
         policy = _run_policy_update(pipeline_result, temp_dir, seed)
     return {
         "status": "smoke_passed",
+        "evaluation_status": "smoke_only_not_benchmark",
+        "benchmark_eligible": False,
         "smoke_test_executed": True,
         "experiment_executed": False,
         "training_started": False,
         "trained_marl_mds": False,
+        "smoke_artifacts_retained": False,
+        "dataset_gate": {
+            "status": gate["status"],
+            "provenance": gate["dataset_provenance"],
+            "contamination": gate.get("contamination", {}),
+        },
         "dataset_example": example["example_id"],
         "runtime": training_environment(),
         "pipeline": {
@@ -213,9 +296,12 @@ def run_smoke(train: Path, validation: Path, test: Path, output_dir: Path,
         "tiny_seq2seq_update": seq2seq,
         "synthetic_marl_policy_update": policy,
         "limitations": [
+            "Smoke outputs and ROUGE are engineering checks, not research metrics.",
+            "Benchmark eligibility is false even when a test fixture passes its gate.",
             "The seq2seq model is randomly initialized and intentionally tiny.",
             "PPO updates use synthetic A1/A2 smoke environments and do not train the production MDS policies.",
             "The extractive pipeline output is smoke evidence, not a benchmark result.",
+            "Smoke checkpoints are temporary and deleted when the run exits.",
         ],
     }
 
@@ -228,10 +314,26 @@ def main() -> int:
     parser.add_argument("--test", type=Path, default=Path("data/multinews/test.jsonl"))
     parser.add_argument("--output-dir", type=Path, default=Path("reports/multinews"))
     parser.add_argument("--seed", type=int, default=13)
-    args = parser.parse_args()
-    result = run_smoke(
-        args.train, args.validation, args.test, args.output_dir, args.seed
+    parser.add_argument(
+        "--synthetic-fixture",
+        action="store_true",
+        help="Use a tiny verified synthetic fixture; outputs are smoke-only.",
     )
+    args = parser.parse_args()
+    if args.synthetic_fixture:
+        with tempfile.TemporaryDirectory(prefix="marl-mds-smoke-fixture-") as directory:
+            fixture = _write_synthetic_fixture(Path(directory))
+            result = run_smoke(
+                fixture["train"],
+                fixture["validation"],
+                fixture["test"],
+                args.output_dir,
+                args.seed,
+            )
+    else:
+        result = run_smoke(
+            args.train, args.validation, args.test, args.output_dir, args.seed
+        )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = args.output_dir / "smoke_test_report.json"
     output.write_text(json.dumps(result, indent=2), encoding="utf-8")

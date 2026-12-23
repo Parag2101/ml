@@ -19,11 +19,11 @@ builders, audit evidence, and tests.
 | Offline CPU inference | Working; deterministic extractive fallback is available without optional ML packages |
 | Optional pretrained inference | Supported for BART/PEGASUS/T5-compatible encoder-decoder backbones |
 | Three-agent architecture | Modular A1/A2/A3 implementation and A1 -> A2 -> A3 orchestration |
-| Tests | See the latest result in `reports/test_results.json`; synthetic tests do not establish dataset-backed training |
+| Tests | Current full-suite result is in [reports/roadmap3_pytest.xml](reports/roadmap3_pytest.xml); tests do not establish dataset-backed training |
 | Audit and evidence pipeline | Working; canonical evidence is under `reports/evidence/pilot/` and `reports/` |
 | Multi-News MDS data | 41,417 train / 5,240 validation / 5,262 test; exact split overlap is zero; source provenance and cluster/gold validity are unverified |
 | SFT/MARL training | Not started; no trained MARL-MDS checkpoint or measured dataset-backed RL result |
-| Baseline evaluation | No full comparative run; one BART example is pilot-only; full-test scores are `Not Run` |
+| Baseline evaluation | No full comparative run; one BART example is pilot-only; current gate is [reports/multinews/roadmap3_audit/benchmark_report.json](reports/multinews/roadmap3_audit/benchmark_report.json) |
 
 NewsSumm is the primary target recorded in the roadmap; Multi-News is the
 separately labeled dataset in this checkout. The role and gate configuration is in
@@ -76,7 +76,10 @@ MARL-MDS-Research/
 
 Canonical submission navigation is in
 [SUBMISSION_OVERVIEW.md](SUBMISSION_OVERVIEW.md), with architecture detail in
-[docs/architecture.md](docs/architecture.md) and the complete audit in
+[docs/architecture.md](docs/architecture.md), the module-to-roadmap map in
+[docs/module_to_roadmap.md](docs/module_to_roadmap.md), and reproducible environment
+notes in [docs/reproducible_environment.md](docs/reproducible_environment.md).
+The complete audit is in
 [reports/FINAL_COMPREHENSIVE_PROJECT_AUDIT_REPORT.md](reports/FINAL_COMPREHENSIVE_PROJECT_AUDIT_REPORT.md).
 
 ## Setup
@@ -101,11 +104,10 @@ python -m pip install -r requirements-publication.txt
 python -m pytest -q
 ```
 
-Test execution logs and status are kept in
-[reports/test_results.json](reports/test_results.json) and
-[reports/execution_logs/pytest_20261208.md](reports/execution_logs/pytest_20261208.md).
-The dated execution log is historical; use the current audit report for the latest
-test result.
+The current full-suite execution is recorded in
+[reports/roadmap3_pytest.xml](reports/roadmap3_pytest.xml) and summarized in the
+[rectification ledger](reports/14_ROW_RECTIFICATION_LEDGER.md). The dated
+`reports/execution_logs/pytest_20261208.md` log is historical.
 
 ## Run single-document offline inference
 
@@ -157,15 +159,16 @@ Run the bounded, explicitly synthetic training/PPO smoke checks with:
 
 ```powershell
 python src/training/smoke_test.py `
-  --train data/multinews/train.jsonl `
-  --validation data/multinews/validation.jsonl `
-  --test data/multinews/test.jsonl `
-  --output-dir reports/multinews `
+  --synthetic-fixture `
+  --output-dir reports/multinews/roadmap3_audit/smoke `
   --seed 13
 ```
 
-The report distinguishes this smoke from production SFT/MARL training and
-benchmark results.
+The checked-in prepared dataset fails the upstream provenance gate, so the
+reproducible smoke uses a tiny, checksummed synthetic fixture. Its report is
+explicitly `smoke_only_not_benchmark`; it does not train production SFT/MARL or
+support dataset-backed metrics. Current benchmark eligibility is in
+[reports/multinews/roadmap3_audit/benchmark_report.json](reports/multinews/roadmap3_audit/benchmark_report.json).
 
 Do not represent single-document SFT, synthetic PPO, checkpoint smoke tests, or
 extractive fallback output as trained MDS or validated learned MARL.
@@ -184,8 +187,10 @@ source files are unavailable locally, so historical excluded-row identities cann
 be reconstructed here.
 
 The Python requirement files express minimum-version ranges, not a tested lockfile.
-No exact pins were added without a verified target environment. No root Node
-`package.json` or `package-lock.json` is present in this checkout.
+No exact pins were added without a verified target environment. Node's
+`package.json` and `package-lock.json` live only in the parent `ml/` repository and
+are unrelated to this Python/LaTeX project; see
+[docs/reproducible_environment.md](docs/reproducible_environment.md).
 
 ## Canonical report selection
 
@@ -194,8 +199,10 @@ Use these files for submission:
 - [SUBMISSION_OVERVIEW.md](SUBMISSION_OVERVIEW.md)
 - [reports/FINAL_COMPREHENSIVE_PROJECT_AUDIT_REPORT.md](reports/FINAL_COMPREHENSIVE_PROJECT_AUDIT_REPORT.md)
 - [reports/11_training_readiness_followup.md](reports/11_training_readiness_followup.md)
-- [reports/test_results.json](reports/test_results.json)
+- [reports/roadmap3_pytest.xml](reports/roadmap3_pytest.xml)
 - [reports/evidence/pilot/](reports/evidence/pilot/)
+- [reports/14_ROW_RECTIFICATION_LEDGER.md](reports/14_ROW_RECTIFICATION_LEDGER.md)
+- [MARL-MDS_manuscript.pdf](MARL-MDS_manuscript.pdf)
 
 Historical drafts are grouped under [reports/archive/](reports/archive/) and must
 not override the canonical findings above.

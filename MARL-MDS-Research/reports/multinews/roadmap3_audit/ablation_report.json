@@ -1,0 +1,68 @@
+{
+  "status": "Not Run",
+  "experiment_executed": false,
+  "reason": "Source provenance and cluster-level gold linkage are unverified; no integrated MARL checkpoint or saved predictions exist.",
+  "configurations": [
+    {
+      "id": "A0",
+      "name": "complete_marl_mds",
+      "status": "Not Run",
+      "prediction_status": "Not Run",
+      "reason": "No saved prediction file or controlled retraining artifact."
+    },
+    {
+      "id": "A1",
+      "name": "sft_only_no_rl",
+      "status": "Not Run",
+      "prediction_status": "Not Run",
+      "reason": "No saved prediction file or controlled retraining artifact."
+    },
+    {
+      "id": "A2",
+      "name": "without_hamilton_packing",
+      "status": "Not Run",
+      "prediction_status": "Not Run",
+      "reason": "No saved prediction file or controlled retraining artifact."
+    },
+    {
+      "id": "A3",
+      "name": "without_cross_document_aggregation",
+      "status": "Not Run",
+      "prediction_status": "Not Run",
+      "reason": "No saved prediction file or controlled retraining artifact."
+    },
+    {
+      "id": "A4",
+      "name": "without_generator_rl",
+      "status": "Not Run",
+      "prediction_status": "Not Run",
+      "reason": "No saved prediction file or controlled retraining artifact."
+    },
+    {
+      "id": "A5",
+      "name": "without_factuality_reward",
+      "status": "Not Run",
+      "prediction_status": "Not Run",
+      "reason": "No saved prediction file or controlled retraining artifact."
+    },
+    {
+      "id": "A6",
+      "name": "without_coverage_reward",
+      "status": "Not Run",
+      "prediction_status": "Not Run",
+      "reason": "No saved prediction file or controlled retraining artifact."
+    },
+    {
+      "id": "A7",
+      "name": "without_redundancy_penalty",
+      "status": "Not Run",
+      "prediction_status": "Not Run",
+      "reason": "No saved prediction file or controlled retraining artifact."
+    }
+  ],
+  "sensitivity_sweeps": {
+    "status": "Not Run",
+    "reason": "No registered hyperparameter/value manifest or controlled prediction grid was supplied.",
+    "prediction_manifest_status": "Not Run"
+  }
+}

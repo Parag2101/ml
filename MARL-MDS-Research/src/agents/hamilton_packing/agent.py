@@ -74,9 +74,12 @@ class HamiltonPackingAgent:
                     "text": sentence,
                     "token_count": self.token_counter(sentence),
                 })
+        candidate_token_count = sum(item["token_count"] for item in flattened)
         if not flattened:
             return {"selected_sentences": [], "token_count": 0, "token_budget": self.token_budget,
-                    "coverage": 0.0, "candidate_count": 0}
+                    "coverage": 0.0, "candidate_count": 0,
+                    "candidate_token_count": 0, "compression_ratio": 0.0,
+                    "tokens_saved": 0}
         texts = [item["text"] for item in flattened]
         vectors = self.encoder.encode(texts)
         scores = salience_scores(texts, vectors)
@@ -112,9 +115,16 @@ class HamiltonPackingAgent:
             for i in selected_indices
         ]
         used_embeddings = vectors[selected_indices] if selected_indices else np.zeros((0, vectors.shape[1]))
+        selected_token_count = sum(item.token_count for item in chosen)
         return {
             "selected_sentences": [asdict(item) for item in chosen],
-            "token_count": sum(item.token_count for item in chosen),
+            "token_count": selected_token_count,
+            "candidate_token_count": candidate_token_count,
+            "compression_ratio": (
+                selected_token_count / candidate_token_count
+                if candidate_token_count else 0.0
+            ),
+            "tokens_saved": candidate_token_count - selected_token_count,
             "token_budget": self.token_budget,
             "coverage": coverage_fraction(used_embeddings, vectors),
             "candidate_count": len(flattened),

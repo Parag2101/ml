@@ -56,14 +56,23 @@
     "test": "data\\multinews\\test.jsonl"
   },
   "integrity": {
-    "verified_at": "2026-12-20",
+    "verified_at": "2026-12-21",
     "hash_algorithm": "sha256",
     "jsonl_rows": "nonblank JSON objects; all rows parsed successfully",
+    "scope": "Current checkout files only; checksums verify local bytes, not upstream authenticity.",
+    "zip_listing_reconciliation": {
+      "reported_zip_listing_bytes": 134,
+      "zip_archive_found_in_checkout": false,
+      "resolution": "No ZIP archive or 134-byte split artifact is present in the checkout. The value 134 cannot describe these JSONL split sizes and is not used as their size.",
+      "authoritative_local_measurement": "The bytes, row counts, and SHA-256 below were measured directly from the three current JSONL files."
+    },
     "splits": {
       "train": {
         "path": "data\\multinews\\train.jsonl",
         "bytes": 533950494,
         "rows": 41417,
+        "cluster_ground_truth_flagged_true_rows": 41417,
+        "cluster_flag_note": "These prepared-row flags are preparation assertions, not independently verified native event-cluster or gold-summary evidence.",
         "invalid_json_rows": 0,
         "sha256": "8d6ffea9e6c574697a61bcfe8bedd4720221ff04db391aa75d315c63289f648a"
       },
@@ -71,6 +80,8 @@
         "path": "data\\multinews\\validation.jsonl",
         "bytes": 70160959,
         "rows": 5240,
+        "cluster_ground_truth_flagged_true_rows": 5240,
+        "cluster_flag_note": "These prepared-row flags are preparation assertions, not independently verified native event-cluster or gold-summary evidence.",
         "invalid_json_rows": 0,
         "sha256": "97490b5cfc10cff74d2c78dbb147a2b6b5b24fad4d3733a2fe0fe6a35954c8e9"
       },
@@ -78,6 +89,8 @@
         "path": "data\\multinews\\test.jsonl",
         "bytes": 67542136,
         "rows": 5262,
+        "cluster_ground_truth_flagged_true_rows": 5262,
+        "cluster_flag_note": "These prepared-row flags are preparation assertions, not independently verified native event-cluster or gold-summary evidence.",
         "invalid_json_rows": 0,
         "sha256": "cf2381f4550d75313f918964f730cbfb37094127fd7e366e8ec64869a8624d74"
       }

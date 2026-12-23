@@ -2,16 +2,16 @@
 
 ## Status
 
-Human evaluation is pending. No human annotators or labels are available in this
+Human evaluation is `Not Run`. No human annotators or labels are available in this
 workspace, and automated metrics must not be represented as human judgments.
 
-## Sampling
+## Sampling (`Not Run`)
 
 Randomly select test clusters using a pre-registered seed. Draw a stratified
 sample by source count and summary length. Do not select examples based on model
 outputs or favorable ROUGE values. Withhold all model identities during annotation.
 
-## Units
+## Units (template only)
 
 Evaluate one cluster-summary pair at a time. Present the source documents and
 reference summary together only to a gold adjudicator, not to primary annotators.
@@ -33,7 +33,7 @@ Score each candidate summary on five 5-point Likelihood-to-rating scales:
 Annotators may provide a short error label: hallucinated fact, missing event,
 entity error, date/number error, repetition, contradiction, or no error.
 
-## Quality control
+## Quality control (`Not Run`)
 
 Use at least two independent annotators for a shared subset, plus a lead adjudicator.
 Report Krippendorff's alpha or a suitable ordinal agreement statistic and exclude

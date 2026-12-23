@@ -18,6 +18,13 @@ def test_packer_respects_token_budget_and_preserves_provenance():
     ])
     assert result["token_count"] <= 12
     assert result["selected_count"] > 0
+    assert result["candidate_token_count"] >= result["token_count"]
+    assert result["tokens_saved"] == (
+        result["candidate_token_count"] - result["token_count"]
+    )
+    assert result["compression_ratio"] == pytest.approx(
+        result["token_count"] / result["candidate_token_count"]
+    )
     for selected in result["selected_sentences"]:
         assert selected["document_id"] in {"doc-a", "doc-b"}
         assert selected["sentence_id"].startswith(selected["document_id"] + ":s")

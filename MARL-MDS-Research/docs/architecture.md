@@ -48,8 +48,8 @@ inference; it does not auto-resolve or merge claims. Different dates are labeled
 `temporal_change_candidate`, not a settled contradiction.
 
 PD-RoPE is not implemented. The checked-in configuration explicitly records this.
-An exact-phrase search in arXiv's index for “Positional Disentangling RoPE” returned
-no result when checked on 2026-11-28:
+An exact-phrase search in arXiv's index for “Positional Disentangling RoPE” did not
+identify an authoritative formulation in the prior literature audit:
 [arXiv exact-phrase search](https://arxiv.org/search/?query=%22Positional+Disentangling+RoPE%22&searchtype=all).
 I could not verify an authoritative paper or exact mathematical definition for the
 named mechanism from that search, so the repository does not invent one. Ordinary

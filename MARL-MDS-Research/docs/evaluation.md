@@ -24,8 +24,8 @@ task adaptation or successful benchmark inference.
 
 ## Metrics
 
-ROUGE-1/2/L/Lsum, coverage proxies, compression, redundancy, repetition,
-readability, and coherence are dependency-light implementations. ROUGE-Lsum is
+ROUGE-1/2/L/Lsum, coverage proxies, compression, redundancy, and diversity are
+dependency-light implementations. ROUGE-Lsum is
 an internal sentence-level LCS-union implementation; it is not asserted to be
 byte-for-byte equivalent to a particular external package. Coverage labels are
 proxies: “entity” and “event” coverage are normalized lexical overlap;
@@ -40,9 +40,8 @@ ROUGE or an LLM.
 
 The evaluation runner accepts `--train`, `--validation`, `--test`, and
 `--manifest` paths so its gate and overlap audit can be reproduced against
-explicit split artifacts. Its default report directory is `reports/multinews/`.
-To run a bounded CPU stage (one held-out example per locally loadable baseline)
-and record predictions, skip reasons, and ROUGE scores:
+explicit split artifacts. The current report is isolated from the historical
+pilot files under `reports/multinews/roadmap3_audit/`. Regenerate the gate with:
 
 ```powershell
 python src/evaluation/run_evaluation.py `
@@ -50,13 +49,15 @@ python src/evaluation/run_evaluation.py `
   --validation data/multinews/validation.jsonl `
   --test data/multinews/test.jsonl `
   --manifest data/multinews/dataset_manifest.json `
-  --output-dir reports/multinews `
-  --execute --limit 1
+  --output-dir reports/multinews/roadmap3_audit `
+  --tables-dir reports/multinews/roadmap3_audit/tables
 ```
 
-The staged output is not a full-test benchmark. BART/PEGASUS/LED/PRIMERA/T5/
-BigBird-Pegasus weights must load locally for a baseline to run; absent cache
-entries are reported as skipped instead of downloaded implicitly.
+This checkout's upstream provenance, license, event-cluster, and cluster-gold
+checks are unverified, so the current gate records all model runs as `Not Run`.
+Historical BART output in `reports/multinews/predictions/` is pilot-only and is
+not the current eligible benchmark. No full-test or comparative metrics are
+claimed.
 
 Paired bootstrap, paired permutation, Holm-Bonferroni correction, and paired
 Cohen's dz are implemented for future measured pair arrays. No p-values or effect
@@ -64,7 +65,9 @@ sizes are reported until model predictions exist.
 
 ## Ablation and human evaluation
 
-All ten requested ablation configurations are listed but remain not run. Running
+All eight A0-A7 configurations are listed but remain `Not Run`. The ablation
+runner can consume saved per-configuration JSONL or CSV predictions, but it does
+not implement model switches or retraining. Running
 an ablation that only removes output columns or substitutes a fallback is forbidden.
 Human evaluation protocol and annotation template are in
 `src/evaluation/human_evaluation/`; no human labels or agreement statistics exist.

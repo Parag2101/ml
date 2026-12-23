@@ -10,8 +10,8 @@
 | Runtime is Python 3.12.10 and PyTorch CPU-only; CUDA/GPU unavailable | `reports/environment.json` | Measured |
 | A1/A2/A3 are implemented inference modules with heuristic limitations and no integrated learned-agent training | `src/agents/`; `src/coordination/orchestrator.py`; `src/training/train_marl.py` | Implemented partially |
 | PPO/REINFORCE helpers and reward components are interfaces/smoke-tested, not production MDS training | `src/reinforcement_learning/`; `src/rewards/`; `reports/03_reinforcement_learning_audit.md` | Not Run |
-| One BART example exists as pilot-only evidence and is excluded from benchmark comparisons | `reports/multinews/predictions/bart.jsonl`; `reports/multinews/benchmark_report.json` | pilot-only |
-| Full seven-model benchmark, A0-A7, BERTScore/NLI, robustness, statistics, and human evaluation | Active evaluation reports | Not Run |
+| One BART example exists as pilot-only evidence and is excluded from benchmark comparisons | `reports/multinews/predictions/bart.jsonl`; `reports/multinews/pilot_only_bart_metrics.json` | pilot-only |
+| Current seven-model gate, A0-A7, BERTScore/NLI, robustness, statistics, and human evaluation | `reports/multinews/roadmap3_audit/benchmark_report.json`; `reports/multinews/roadmap3_audit/ablation_report.json` | Not Run |
 | Author identity, affiliations, funding, COI, and AI-use declaration | `paper/manuscript/sections/declarations.md` | [AUTHOR TO CONFIRM] |
 
 ## Claim boundary

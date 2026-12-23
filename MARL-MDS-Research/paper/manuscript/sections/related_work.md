@@ -15,6 +15,12 @@ results are prior work, not MARL-MDS evidence. `SAGE-MDS RL` and
 `CoheraText-RL` are historical roadmap aliases; this manuscript uses only
 the current model name MARL-MDS.
 
+The Crossref record for the cited prior article lists Manish Motghare,
+Megha Agarwal, and Avinash Agrawal as its authors, reports affiliations
+there to Nagpur University and Stanford University, and records Suvidha
+Foundation NGO as a funder. This metadata describes that prior article only;
+it does not establish this manuscript's authors, affiliations, or funding.
+
 PPO is a clipped policy-gradient method [Schulman2017]. Repository RL
 utilities do not constitute a verified PPO run: no training factory wires
 the production A1/A2/A3 inference flow to learned policies, no MARL-MDS

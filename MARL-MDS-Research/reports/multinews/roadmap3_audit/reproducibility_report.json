@@ -1,0 +1,44 @@
+{
+  "status": "prepared_not_executed",
+  "experiment_executed": false,
+  "seed": 13,
+  "python": "3.12.10",
+  "runtime": {
+    "python": "3.12.10",
+    "torch_installed": true,
+    "transformers_installed": true,
+    "nvidia_smi": null,
+    "cuda_version": null,
+    "gpu_model": null,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "device": "cpu",
+    "gpu_total_memory_bytes": null,
+    "execution_mode": "CPU-only",
+    "torch_version": "2.15.0+cpu"
+  },
+  "dataset": {
+    "source": "Hugging Face alexfabbri/multi_news",
+    "license": "Not independently verified",
+    "manifest": "data\\multinews\\dataset_manifest.json",
+    "split_counts": {
+      "train": 41417,
+      "validation": 5240,
+      "test": 5262
+    },
+    "strict_group_disjoint": true
+  },
+  "test_set": {
+    "path": "data\\multinews\\test.jsonl",
+    "held_out": true,
+    "contamination_check_required": true
+  },
+  "generation": {
+    "decoding": "greedy or not applicable",
+    "max_input_tokens": 1024,
+    "max_output_tokens": 160,
+    "batch_size": "not run"
+  },
+  "checkpoints": "Checkpoint availability is verified separately by the evaluation run.",
+  "open_problem": "Training and full benchmarking are incomplete; only bounded checkpoint results are reported."
+}

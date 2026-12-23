@@ -1,4 +1,3 @@
-
 {
   "status": "blocked",
   "mode": "mds",
@@ -10,203 +9,70 @@
   },
   "execution_environment": {
     "python_version": "3.12.10",
-    "torch_installed": false,
-    "transformers_installed": false,
+    "torch_installed": true,
+    "transformers_installed": true,
     "nvidia_smi_available": false,
-    "gpu_status": "not verified; torch and nvidia-smi are unavailable"
+    "torch_version": "2.15.0+cpu",
+    "cuda_build": null,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "gpu_total_memory_bytes": null,
+    "device": "cpu",
+    "execution_mode": "CPU-only",
+    "gpu_status": "CUDA unavailable; CPU execution selected"
   },
-  "splits": {
-    "train": {
-      "error": "No usable mds examples in data\\splits\\train.jsonl; observed 279549 rows, exclusions={'not_multi_document': 279529, 'invalid_document': 17, 'missing_reference_summary': 3}. No training was started.",
-      "scan": {
-        "path": "data\\splits\\train.jsonl",
-        "expected_split": "train",
-        "mode": "mds",
-        "rows_seen": 279549,
-        "usable_rows": 0,
-        "skip_reasons": {
-          "not_multi_document": 279529,
-          "invalid_document": 17,
-          "missing_reference_summary": 3
-        },
-        "sample_failures": [
-          {
-            "line": 1,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 2,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 3,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 4,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 5,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 6,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 7,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 8,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 9,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 10,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 11,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 12,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 13,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 14,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 15,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 16,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 17,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 18,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 19,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 20,
-            "reason": "not_multi_document"
-          }
-        ]
-      }
+  "dataset_provenance": {
+    "manifest_path": "data\\multinews\\dataset_manifest.json",
+    "status": "unverified",
+    "verified": false,
+    "blockers": [
+      "Manifest has no checksummed source-file inventory.",
+      "Upstream source files are unavailable.",
+      "Upstream source-file hashes are not verified.",
+      "Upstream dataset provenance is not verified.",
+      "Dataset licensing is not verified for this use.",
+      "Event-cluster structure is not verified.",
+      "Cluster-level gold-summary linkage is not verified.",
+      "One or more declared source files are unavailable.",
+      "Declared source-file checksums do not all match."
+    ],
+    "source": "Hugging Face alexfabbri/multi_news",
+    "provenance": {
+      "status": "unverified",
+      "source_files_available": false,
+      "source_file_hashes_verified": false,
+      "source_provenance_verified": false,
+      "license_verified": false,
+      "cluster_structure_verified": false,
+      "cluster_gold_verified": false,
+      "blockers": [
+        "Upstream Multi-News source files are absent from data/raw and the preparation source directory.",
+        "Prepared JSONL structure and exact split overlap are checkable, but upstream provenance, cluster semantics, and cluster-level gold linkage cannot be independently re-established.",
+        "The license statement has not been independently checked against an authoritative source."
+      ]
     },
-    "validation": {
-      "error": "No usable mds examples in data\\splits\\validation.jsonl; observed 34664 rows, exclusions={'not_multi_document': 34664}. No training was started.",
-      "scan": {
-        "path": "data\\splits\\validation.jsonl",
-        "expected_split": "validation",
-        "mode": "mds",
-        "rows_seen": 34664,
-        "usable_rows": 0,
-        "skip_reasons": {
-          "not_multi_document": 34664
-        },
-        "sample_failures": [
-          {
-            "line": 1,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 2,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 3,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 4,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 5,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 6,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 7,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 8,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 9,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 10,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 11,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 12,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 13,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 14,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 15,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 16,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 17,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 18,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 19,
-            "reason": "not_multi_document"
-          },
-          {
-            "line": 20,
-            "reason": "not_multi_document"
-          }
-        ]
-      }
+    "source_files_available": false,
+    "source_file_hashes_match": false
+  },
+  "blockers": {
+    "dataset_provenance": {
+      "error": "Source provenance and required dataset evidence are unverified.",
+      "blockers": [
+        "Manifest has no checksummed source-file inventory.",
+        "Upstream source files are unavailable.",
+        "Upstream source-file hashes are not verified.",
+        "Upstream dataset provenance is not verified.",
+        "Dataset licensing is not verified for this use.",
+        "Event-cluster structure is not verified.",
+        "Cluster-level gold-summary linkage is not verified.",
+        "One or more declared source files are unavailable.",
+        "Declared source-file checksums do not all match."
+      ]
+    },
+    "hardware": {
+      "error": "CUDA is unavailable. For a deliberately bounded CPU run, set allow_cpu_training=true; do not use this for full-scale training."
     }
-  }
+  },
+  "splits": {}
 }

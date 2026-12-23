@@ -51,6 +51,8 @@
       "key": "NewsSumm Dataset.xlsx",
       "size": 372450330,
       "checksum": "md5:1b55e77a5e22a1d82d744a71dcf86fc3",
+      "local_sha256": "372f934101bd2dcb27af2918709404d47817bfcc97ec07ef4a300f37430f47ba",
+      "local_sha256_verified_at": "2026-12-21",
       "links": {
         "self": "https://zenodo.org/api/records/17670865/files/NewsSumm%20Dataset.xlsx/content"
       }

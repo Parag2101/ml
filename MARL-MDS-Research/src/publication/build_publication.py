@@ -185,13 +185,15 @@ def evidence_manifest() -> str:
 | NewsSumm is the roadmap-primary dataset target; checked-in cluster/gold linkage is not verified | Zenodo record 17670865; `configs/datasets.yaml` | Partial |
 | Multi-News is a separate active-checkout candidate; splits contain 41,417 / 5,240 / 5,262 rows | `data/multinews/dataset_manifest.json` | Structurally checked |
 | Prepared Multi-News upstream provenance, license, cluster semantics, and gold linkage are not verified | `data/multinews/dataset_manifest.json`; `src/training/provenance.py` | Not Run / blocked |
-| Current exact train/validation/test overlap is reported by the active gate | `reports/multinews/training_gate.json` | Measured; does not establish provenance |
-| Production SFT/RL training and a trained MARL-MDS checkpoint do not exist | `outputs/training/sft/training_blocked.json`; `reports/training_gate.json` | Not Run |
+| The 134-byte committed train entry is a Git LFS pointer; local hydrated split bytes/counts/hashes are reconciled separately | `data/multinews/archive_checkout_reconciliation_20261223.json` | Measured |
+| Aggregate exclusion counts exist only in the prior manifest; excluded row identities cannot be rebuilt without upstream source rows | `data/multinews/archive_checkout_reconciliation_20261223.json` | Not Run |
+| Current exact train/validation/test overlap is reported by the active gate | `reports/roadmap4/training_gate.json` | Measured; does not establish provenance |
+| Production SFT/RL training and a trained MARL-MDS checkpoint do not exist | `outputs/training/sft/training_blocked.json`; `reports/execution_logs/training_gate_20261223.json` | Not Run |
 | Runtime is Python 3.12.10 and PyTorch CPU-only; CUDA/GPU unavailable | `reports/environment.json` | Measured |
 | A1/A2/A3 are implemented inference modules with heuristic limitations and no integrated learned-agent training | `src/agents/`; `src/coordination/orchestrator.py`; `src/training/train_marl.py` | Implemented partially |
 | PPO/REINFORCE helpers and reward components are interfaces/smoke-tested, not production MDS training | `src/reinforcement_learning/`; `src/rewards/`; `reports/03_reinforcement_learning_audit.md` | Not Run |
 | One BART example exists as pilot-only evidence and is excluded from benchmark comparisons | `reports/multinews/predictions/bart.jsonl`; `reports/multinews/pilot_only_bart_metrics.json` | pilot-only |
-| Current seven-model gate, A0-A7, BERTScore/NLI, robustness, statistics, and human evaluation | `reports/multinews/roadmap3_audit/benchmark_report.json`; `reports/multinews/roadmap3_audit/ablation_report.json` | Not Run |
+| Current seven-model gate, A0-A7, BERTScore/NLI, robustness, statistics, and human evaluation | `reports/roadmap4/benchmark_report.json`; `reports/roadmap4/ablation_report.json` | Not Run |
 | Author identity, affiliations, funding, COI, and AI-use declaration | `paper/manuscript/sections/declarations.md` | [AUTHOR TO CONFIRM] |
 
 ## Claim boundary
@@ -212,8 +214,10 @@ packing, heuristic cross-document analysis, a generator interface, and
 training/evaluation utilities. NewsSumm is the roadmap-primary dataset;
 the checked-in workbook does not independently establish event clusters
 or cluster-level gold-summary linkage. Prepared Multi-News files are a
-separate active-checkout candidate with 41,417/5,240/5,262 train/validation/
-test rows and zero measured exact split overlap. Upstream provenance,
+separate active-checkout candidate. In the cited Git commit the 134-byte
+train JSONL object is an LFS pointer; the hydrated local train/validation/test
+files contain 41,417/5,240/5,262 rows with zero measured exact split overlap.
+Upstream provenance,
 licensing, cluster semantics, and gold linkage remain unverified, so the
 MDS gate blocks training and evaluation. No production SFT/RL run, trained
 MARL-MDS checkpoint, full baseline comparison, or ablation was completed.
@@ -282,6 +286,9 @@ Megha Agarwal, and Avinash Agrawal as its authors, reports affiliations
 there to Nagpur University and Stanford University, and records Suvidha
 Foundation NGO as a funder. This metadata describes that prior article only;
 it does not establish this manuscript's authors, affiliations, or funding.
+Crossref does not provide an AI-use declaration for that prior publication;
+the present manuscript's use of GPT-5.3 or any other generative tool remains
+[AUTHOR TO CONFIRM].
 
 PPO is a clipped policy-gradient method [Schulman2017]. Repository RL
 utilities do not constitute a verified PPO run: no training factory wires
@@ -402,18 +409,30 @@ MDS training/evaluation.
 Prepared Multi-News JSONL contains 41,417 train, 5,240 validation, and 5,262
 test rows. Exact overlap checks report zero intersecting train/validation,
 train/test, and validation/test keys. The split manifest records file sizes,
-row counts, and SHA-256 values. Upstream files and authoritative license
+row counts, and SHA-256 values. The Git object for `train.jsonl` in commit
+`0f991ff5f0344ff145d9c9fe460e2324c0918549` is a 134-byte Git LFS pointer
+declaring a 533,950,494-byte payload; the local hydrated file has that size
+and its SHA-256 matches the LFS object ID. Validation/test checkout size
+differences are recorded separately and reflect the configured Git line-ending
+conversion. See `data/multinews/archive_checkout_reconciliation_20261223.json`.
+Upstream files and authoritative license
 evidence are absent; event-cluster semantics and cluster-gold linkage are
 unverified. Therefore it fails the full provenance gate.
 
-## 4.3 Baselines
+## 4.3 Optional single-document checks
+
+CNN/DailyMail and Newsroom are optional single-document checks only. Their
+frozen splits, license evidence, and evaluations are `Not Run`; neither is
+presented as native multi-document evidence.
+
+## 4.4 Baselines
 
 The requested matrix is PEGASUS, BART, T5, PRIMERA, LED, BigBird-Pegasus,
 and MARL-MDS. Full-test runs are `Not Run`. Pretrained model checkpoints
 must pass local/network, license, adaptation, and hardware preflight before
 loading; MARL-MDS has no trained checkpoint.
 
-## 4.4 Hardware
+## 4.5 Hardware
 
 Python 3.12.10 and PyTorch 2.15.0+cpu were observed. CUDA is unavailable,
 GPU count is zero, and GPU VRAM is `N/A`; the execution mode is CPU-only.
@@ -501,9 +520,15 @@ NewsSumm is described by Zenodo record 17670865 (DOI
 10.5281/zenodo.17670865; CC BY 4.0). The checked-in workbook's cluster
 structure and cluster-level gold linkage remain unverified. Multi-News
 prepared split hashes, row counts, and sizes are in
-`data/multinews/dataset_manifest.json`; upstream files are not checked in
+`data/multinews/archive_checkout_reconciliation_20261223.json` and
+`data/multinews/dataset_manifest.json`; the train entry in the Git commit is a
+Git LFS pointer while the local train file is hydrated. Upstream files are not checked in
 and source/license/cluster/gold provenance is unverified. Code is in the
-repository. No trained MARL-MDS checkpoint is available.""",
+repository. Aggregate exclusion counts survive in the prior manifest, but
+row-level exclusion identities cannot be reconstructed because upstream
+source files are unavailable; this reconciliation is `Not Run`. Optional
+CNN/DailyMail and Newsroom checks are `Not Run` and scoped to single-document
+summarization only. No trained MARL-MDS checkpoint is available.""",
         "ethics.md": """# 10. Declarations
 
 ## 10.1 Ethics
@@ -521,7 +546,10 @@ TO CONFIRM]. Conflicts of interest: [AUTHOR TO CONFIRM]. AI usage:
 [AUTHOR TO CONFIRM; state whether GPT-5.3 or any other generative-AI tool
 was used and describe the scope; this audit does not assert GPT-5.3 use].
 Ethics approval: [AUTHOR TO CONFIRM if human-subject work is later conducted].
-No affiliation or author-specific disclosure is inferred from cited prior work.""",
+Crossref lists Suvidha Foundation NGO as funder of the cited IndoSumm/CoheraText
+prior work; this is not funding evidence for this submission. Crossref does not
+record a GPT-5.3 or other AI-use statement for that prior paper. No affiliation
+or author-specific disclosure is inferred from cited prior work.""",
     }
 
 
@@ -630,8 +658,8 @@ def table_rows() -> list[dict[str, str]]:
     return [
         {"number": 1, "title": "Dataset roles and provenance", "status": "partial",
          "source": "configs/datasets.yaml"},
-        {"number": 2, "title": "Prepared Multi-News split statistics", "status": "measured",
-         "source": "data/multinews/dataset_manifest.json"},
+        {"number": 2, "title": "Multi-News archive/local split reconciliation", "status": "measured",
+         "source": "data/multinews/archive_checkout_reconciliation_20261223.json"},
         {"number": 3, "title": "Existing summarization approaches", "status": "partial",
          "source": "docs/evaluation.md"},
         {"number": 4, "title": "Seven-model benchmark", "status": "Not Run",
@@ -649,21 +677,21 @@ def table_rows() -> list[dict[str, str]]:
         {"number": 10, "title": "Training configuration", "status": "Not Run",
          "source": "reports/training_gate.md"},
         {"number": 11, "title": "Main ROUGE comparison", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
+         "source": "reports/roadmap4/benchmark_report.json"},
         {"number": 12, "title": "Semantic comparison", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
+         "source": "reports/roadmap4/benchmark_report.json"},
         {"number": 13, "title": "Factual consistency", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
+         "source": "reports/roadmap4/benchmark_report.json"},
         {"number": 14, "title": "Content coverage", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
+         "source": "reports/roadmap4/benchmark_report.json"},
         {"number": 15, "title": "Coherence and redundancy", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
+         "source": "reports/roadmap4/benchmark_report.json"},
         {"number": 16, "title": "Computational efficiency", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
+         "source": "reports/roadmap4/benchmark_report.json"},
         {"number": 17, "title": "Dataset-wise comparison", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
+         "source": "reports/roadmap4/benchmark_report.json"},
         {"number": 18, "title": "A0-A7 ablation study", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/ablation_report.json"},
+         "source": "reports/roadmap4/ablation_report.json"},
         {"number": 19, "title": "Statistical significance", "status": "Not Run",
          "source": "reports/statistical_analysis.md"},
         {"number": 20, "title": "Human evaluation", "status": "Not Run",
@@ -671,7 +699,7 @@ def table_rows() -> list[dict[str, str]]:
         {"number": 21, "title": "Qualitative examples", "status": "pilot-only",
          "source": "reports/qualitative_analysis.md"},
         {"number": 22, "title": "Failure analysis", "status": "Not Run",
-         "source": "reports/multinews/roadmap3_audit/benchmark_report.json"},
+         "source": "reports/roadmap4/benchmark_report.json"},
         {"number": 23, "title": "Reproducibility configuration", "status": "partial",
          "source": "reports/environment.json"},
     ]
@@ -919,13 +947,17 @@ def build_checklists() -> None:
 - PPO: arXiv 1707.06347 verified through arXiv.
 - Multi-News: arXiv 1906.01749 verified through arXiv.
 - NewsSumm: Zenodo record 17670865, DOI 10.5281/zenodo.17670865.
-- IndoSumm/CoheraText: IETE Technical Review DOI 10.1080/02564602.2026.2703143;
-  cite as prior work only, not as MARL-MDS results.
+- IndoSumm/CoheraText: IETE Technical Review DOI 10.1080/02564602.2026.2703143.
+  Crossref lists authors Manish Motghare, Megha Agarwal, and Avinash Agrawal,
+  affiliations Nagpur University and Stanford University, and Suvidha Foundation
+  NGO as a funder. These are metadata for prior work only, not MARL-MDS results
+  or this submission's affiliations/funding. Crossref has no AI-use declaration;
+  present-project GPT-5.3 use remains [AUTHOR TO CONFIRM].
 - ROUGE: Lin 2004, Text Summarization Branches Out.
 
-Citation metadata is not evidence that the checked-in splits or author affiliations
-have been independently verified. Prior-paper affiliations are not transferred to
-this manuscript's authors.
+NewsSumm metadata and the local workbook checksum do not establish native event
+clusters or cluster-level gold linkage. Prior-paper affiliations and funder are
+not transferred to this manuscript's authors/project.
 """)
     write(PAPER / "documentation" / "scientific_integrity_report.md",
           evidence_manifest())
@@ -991,8 +1023,60 @@ Eight architecture/workflow figures were generated in PNG, PDF and SVG:
 The eight figures are design/workflow illustrations, not empirical results.
 Experimental figures for training curves, ROUGE, semantic similarity,
 factuality, coverage, efficiency, ablations and confidence intervals are
-not generated because measured result arrays do not exist.
+`Not Run` because measured result arrays do not exist. Roadmap-planned figures
+not represented by these eight design diagrams remain `Not Run`; see
+`outputs/figures/roadmap4_figure_status.json`. The design diagrams are stored
+under `paper/figures/`. Seven existing plots under `outputs/figures/` are
+descriptive NewsSumm workbook-audit figures, not model results; their provenance
+is the local dataset audit and native cluster verification remains `Not Run`.
 """)
+    write(ROOT / "outputs" / "figures" / "roadmap4_figure_status.json",
+          json.dumps({
+              "generated_at": "2026-12-23",
+              "design_figures": [
+                  {
+                      "figure": index,
+                      "file": f"paper/figures/figure_{index}_{stem}.png",
+                      "status": "supplementary_design_illustration",
+                      "empirical": False,
+                  }
+                  for index, stem in enumerate((
+                      "overall_architecture", "agent_communication",
+                      "hamilton_packing", "cross_document_aggregation",
+                      "faithful_generator", "rl_workflow",
+                      "reward_architecture", "end_to_end_pipeline",
+                  ), start=1)
+              ],
+              "roadmap_planned_empirical_figures": {
+                  "training_curves": "Not Run",
+                  "quality_metrics": "Not Run",
+                  "factuality": "Not Run",
+                  "coverage_efficiency": "Not Run",
+                  "ablation_and_confidence_intervals": "Not Run",
+              },
+              "dataset_descriptive_audit_figures": {
+                  "dataset": "NewsSumm",
+                  "scope": "descriptive workbook audit; not model evaluation",
+                  "source": "reports/data_audit.json",
+                  "generator": "src/dataset_statistics.py",
+                  "status": "measured_descriptive_only",
+                  "native_event_cluster_verification": "Not Run",
+                  "supports_model_quality_claims": False,
+                  "files": [
+                      "outputs/figures/article_length_distribution.png",
+                      "outputs/figures/articles_by_category.png",
+                      "outputs/figures/articles_by_newspaper.png",
+                      "outputs/figures/articles_by_publication_year.png",
+                      "outputs/figures/duplicate_record_distribution.png",
+                      "outputs/figures/missing_value_distribution.png",
+                      "outputs/figures/summary_length_distribution.png",
+                  ],
+              },
+              "reason": (
+                  "No provenance-eligible measured predictions or training runs "
+                  "exist; no empirical charts are generated."
+              ),
+          }, indent=2))
     write(PAPER / "supplementary_material" / "README.md",
           """# Supplementary material
 

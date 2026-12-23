@@ -1,0 +1,108 @@
+{
+  "schema": "marl-mds.archive-checkout-split-reconciliation.v1",
+  "measured_at": "2026-12-23",
+  "repository": "Parag2101/ml",
+  "commit": "0f991ff5f0344ff145d9c9fe460e2324c0918549",
+  "git_root_relative_project": "MARL-MDS-Research",
+  "scope": "Git commit objects versus hydrated Windows working-tree files; local hashes verify bytes, not upstream dataset provenance or native cluster/gold semantics.",
+  "git_configuration": {
+    "core.autocrlf": true,
+    "train_filter": "lfs",
+    "train_entry_type": "Git LFS pointer",
+    "train_pointer_bytes": 134
+  },
+  "interpretation": "The committed 134-byte train.jsonl is not a truncated JSONL split: it is a valid Git LFS pointer. Its declared 533950494-byte object is present in the working tree and the local SHA-256 exactly matches the pointer OID. Validation/test commit blobs contain LF line endings; their Windows working-tree files contain the same rows with a byte-per-line size increase consistent with core.autocrlf=true.",
+  "prior_manifest_reconciliation": {
+    "manifest": "data/multinews/dataset_manifest.json",
+    "prior_note": "The previous manifest described 134 bytes as a reported ZIP listing and said no ZIP archive or 134-byte split artifact was present.",
+    "verified_resolution": "No ZIP is present; 134 bytes is the committed Git LFS pointer size for train.jsonl, not the hydrated train split size.",
+    "prior_aggregate_exclusion_counts": {
+      "source_rows": 55579,
+      "removed_short_clusters": 228,
+      "removed_exact_duplicate_documents": 1063,
+      "removed_near_duplicate_documents": 118,
+      "removed_exact_duplicate_clusters": 24,
+      "removed_cross_cluster_duplicate_documents": 10195,
+      "removed_cross_cluster_short_clusters": 3408,
+      "source": "data/multinews/dataset_manifest.json",
+      "independently_reproduced": false
+    },
+    "row_exclusion_log_status": "Not Run",
+    "row_exclusion_log_reason": "The prior manifest records aggregate exclusion counts/reasons, but says the checked-in splits predate row-level exclusion logging and the upstream source rows are unavailable. Excluded row identities cannot be reconstructed from current evidence."
+  },
+  "splits": {
+    "train": {
+      "committed_entry": {
+        "path": "data/multinews/train.jsonl",
+        "git_blob_oid_sha1": "2a2d7cf10cac79d503db371134def46d1ace392a",
+        "bytes": 134,
+        "sha256": "18e305c6b8b1dd9d5f0bf6cbf7028f8d2b5a2cefeb893cf75c52b8fadc2fce79",
+        "kind": "git-lfs-pointer",
+        "pointer": {
+          "version": "https://git-lfs.github.com/spec/v1",
+          "oid_sha256": "8d6ffea9e6c574697a61bcfe8bedd4720221ff04db391aa75d315c63289f648a",
+          "payload_bytes": 533950494
+        },
+        "jsonl_row_count": null
+      },
+      "working_tree": {
+        "path": "data/multinews/train.jsonl",
+        "bytes": 533950494,
+        "jsonl_rows": 41417,
+        "valid_json_rows": 41417,
+        "sha256": "8d6ffea9e6c574697a61bcfe8bedd4720221ff04db391aa75d315c63289f648a",
+        "matches_lfs_payload_oid": true
+      },
+      "working_tree_minus_pointer_bytes": 533950360
+    },
+    "validation": {
+      "committed_entry": {
+        "path": "data/multinews/validation.jsonl",
+        "git_blob_oid_sha1": "599313974f3b1f3ab4752f33496e23d06db21536",
+        "bytes": 70155719,
+        "jsonl_rows": 5240,
+        "valid_json_rows": 5240,
+        "sha256": "36cb647a10802c417206e99d51583901089322308b9484b7c83ef94df8270dcf"
+      },
+      "working_tree": {
+        "path": "data/multinews/validation.jsonl",
+        "bytes": 70160959,
+        "jsonl_rows": 5240,
+        "valid_json_rows": 5240,
+        "sha256": "97490b5cfc10cff74d2c78dbb147a2b6b5b24fad4d3733a2fe0fe6a35954c8e9"
+      },
+      "working_tree_minus_committed_bytes": 5240,
+      "line_ending_note": "Byte delta equals the JSONL row count and is consistent with CRLF checkout conversion under core.autocrlf=true."
+    },
+    "test": {
+      "committed_entry": {
+        "path": "data/multinews/test.jsonl",
+        "git_blob_oid_sha1": "05934264cbec0b6b27afb112c2a367fa29d91aff",
+        "bytes": 67536874,
+        "jsonl_rows": 5262,
+        "valid_json_rows": 5262,
+        "sha256": "28f86af206bb316c9857b196e071d3508fb04261422956f7a97df9afb14bb05e"
+      },
+      "working_tree": {
+        "path": "data/multinews/test.jsonl",
+        "bytes": 67542136,
+        "jsonl_rows": 5262,
+        "valid_json_rows": 5262,
+        "sha256": "cf2381f4550d75313f918964f730cbfb37094127fd7e366e8ec64869a8624d74"
+      },
+      "working_tree_minus_committed_bytes": 5262,
+      "line_ending_note": "Byte delta equals the JSONL row count and is consistent with CRLF checkout conversion under core.autocrlf=true."
+    }
+  },
+  "provenance_gate": {
+    "status": "blocked",
+    "verified_native_event_clusters": false,
+    "verified_cluster_level_gold_summaries": false,
+    "upstream_source_files_available": false,
+    "license_verified": false,
+    "note": "Git LFS hydration and checksum agreement establish local payload integrity only; they do not prove upstream provenance, license, event-cluster semantics, or cluster-level reference linkage."
+  },
+  "previous_manifest": "data/multinews/dataset_manifest.json",
+  "active_training_gate": "reports/roadmap4/training_gate.json",
+  "active_benchmark_gate": "reports/roadmap4/benchmark_report.json"
+}

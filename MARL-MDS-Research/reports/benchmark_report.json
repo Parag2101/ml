@@ -1,6 +1,22 @@
 {
   "report_scope": "Historical NewsSumm-only gate snapshot; it does not describe the current prepared Multi-News files.",
-  "current_multinews_gate": "reports/multinews/roadmap3_audit/benchmark_report.json",
+  "current_multinews_gate": "reports/roadmap4/benchmark_report.json",
+  "active_multinews_status": {
+    "dataset_scope": "Multi-News active checkout; separate from roadmap-primary NewsSumm",
+    "report": "reports/roadmap4/benchmark_report.json",
+    "required_models": [
+      "PEGASUS",
+      "BART",
+      "T5",
+      "PRIMERA",
+      "LED",
+      "BigBird-Pegasus",
+      "MARL-MDS"
+    ],
+    "model_runs": "Not Run",
+    "ablations_A0_A7": "Not Run",
+    "reason": "The active checkout provenance gate is blocked; CPU-only hardware and unverified checkpoint/license availability also prevent comparative runs."
+  },
   "status": "blocked",
   "benchmark_executed": false,
   "results_measured": false,

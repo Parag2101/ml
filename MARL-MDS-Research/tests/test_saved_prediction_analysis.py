@@ -100,13 +100,20 @@ def test_saved_prediction_analyzer_computes_paired_metrics_only_when_gates_pass(
     )
 
     assert report["status"] == "measured"
+    assert report["evaluation_scope"] == "full_test"
     assert report["models"]["Model-A"]["metrics"]["rouge1_f1"] is not None
     assert report["models"]["Model-A"]["metrics"]["distinct_2"] is not None
     assert report["models"]["Model-A"]["efficiency"]["throughput_examples_per_second"] == 2.0
     assert report["paired_comparisons"][0]["n_paired"] == 2
     assert "holm_adjusted_p_value" in report["paired_comparisons"][0]
     assert report["metric_versions"]["nli_factuality"]["status"] == "N/A"
+    assert report["models"]["Model-A"]["metrics"]["bertscore"]["status"] == "Not Run"
+    assert report["models"]["Model-A"]["metrics"]["bertscore"]["f1"] is None
     assert report["human_evaluation"]["status"] == "Not Run"
+    assert report["execution_environment"]["execution_mode"] in {"CPU-only", "GPU"}
+    assert report["metric_execution"]["device"] == "CPU"
+    assert report["metric_execution"]["inference_device"] in {"cpu", "cuda"}
+    assert report["models"]["Model-A"]["efficiency"]["parameter_count_status"] == "Not Run"
     assert (tmp_path / "metrics.json").is_file()
 
 
@@ -156,7 +163,8 @@ def test_saved_prediction_analyzer_accepts_csv_input(tmp_path):
     _write_rows(train, [_record("t1", "train", "Train article.")])
     _write_rows(validation, [_record("v1", "validation", "Validation article.")])
     test_row = _record("x1", "test", "City council funds transport.")
-    _write_rows(test, [test_row])
+    test_row_2 = _record("x2", "test", "Transit budget expands.")
+    _write_rows(test, [test_row, test_row_2])
     prediction_csv = tmp_path / "model.csv"
     with prediction_csv.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=[
@@ -183,6 +191,11 @@ def test_saved_prediction_analyzer_accepts_csv_input(tmp_path):
         resamples=100,
     )
 
-    assert report["status"] == "measured"
+    assert report["status"] == "pilot-only"
+    assert report["evaluation_scope"] == "pilot-only"
+    assert report["models"]["CSV-Model"]["status"] == "pilot-only"
+    assert report["models"]["CSV-Model"]["covers_full_test_split"] is False
     assert report["models"]["CSV-Model"]["examples"] == 1
+    assert report["models"]["CSV-Model"]["status"] == "pilot-only"
     assert report["models"]["CSV-Model"]["efficiency"]["latency_seconds_mean"] == 0.5
+    assert report["paired_comparisons"][0]["status"] == "Not Run"

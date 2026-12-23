@@ -1,0 +1,351 @@
+{
+  "status": "Not Run",
+  "gate_status": "blocked",
+  "experiment_executed": false,
+  "benchmark_executed": false,
+  "results_measured": false,
+  "evaluation_scope": "Not Run",
+  "full_test_evaluation": false,
+  "dataset_scope": {
+    "active_checkout_dataset": "Multi-News",
+    "active_checkout_scope_flag": "active_checkout_prepared_multinews_not_upstream_verified",
+    "roadmap_primary_dataset": "NewsSumm",
+    "roadmap_primary_scope_flag": "roadmap_primary_native_mds_candidate"
+  },
+  "gate": {
+    "status": "blocked",
+    "dataset": "Hugging Face alexfabbri/multi_news",
+    "test_examples": 5262,
+    "documents_per_example": 2.686050931204865,
+    "wrong_split_rows": 0,
+    "missing_reference_rows": 0,
+    "mds_evaluation_valid": false,
+    "source_provenance": {
+      "manifest_path": "data\\multinews\\dataset_manifest.json",
+      "status": "unverified",
+      "verified": false,
+      "blockers": [
+        "Manifest has no checksummed source-file inventory.",
+        "Upstream source files are unavailable.",
+        "Upstream source-file hashes are not verified.",
+        "Upstream dataset provenance is not verified.",
+        "Dataset licensing is not verified for this use.",
+        "Event-cluster structure is not verified.",
+        "Cluster-level gold-summary linkage is not verified.",
+        "One or more declared source files are unavailable.",
+        "Declared source-file checksums do not all match."
+      ],
+      "source": "Hugging Face alexfabbri/multi_news",
+      "provenance": {
+        "status": "unverified",
+        "source_files_available": false,
+        "source_file_hashes_verified": false,
+        "source_provenance_verified": false,
+        "license_verified": false,
+        "cluster_structure_verified": false,
+        "cluster_gold_verified": false,
+        "blockers": [
+          "Upstream Multi-News source files are absent from data/raw and the preparation source directory.",
+          "Prepared JSONL structure and exact split overlap are checkable, but upstream provenance, cluster semantics, and cluster-level gold linkage cannot be independently re-established.",
+          "The license statement has not been independently checked against an authoritative source."
+        ]
+      },
+      "source_files_available": false,
+      "source_file_hashes_match": false
+    },
+    "reason": "Structural checks passed, but source provenance, licensing, event-cluster validity, or cluster-level gold linkage is unverified.",
+    "test_used_for_model_selection": false
+  },
+  "dataset_characteristics": {
+    "test_examples": 5262,
+    "average_documents": 2.686050931204865,
+    "average_source_length_words": 1860.3209806157354,
+    "average_reference_length_words": 227.59806157354618,
+    "mds_or_sds": "MDS"
+  },
+  "contamination": {
+    "train_test_overlap": 0,
+    "validation_test_overlap": 0,
+    "train_validation_overlap": 0,
+    "train_test_cluster_overlap": 0,
+    "validation_test_cluster_overlap": 0,
+    "train_validation_cluster_overlap": 0,
+    "contamination_detected": false,
+    "sample_train_test_overlaps": []
+  },
+  "supported_datasets": [
+    {
+      "dataset": "Hugging Face alexfabbri/multi_news",
+      "status": "blocked",
+      "reason": "Structural checks passed, but source provenance, licensing, event-cluster validity, or cluster-level gold linkage is unverified."
+    },
+    {
+      "dataset": "CNN/DailyMail",
+      "status": "Not Run",
+      "scope": "single-document only",
+      "reason": "No official split or license evidence in this workspace."
+    },
+    {
+      "dataset": "Newsroom",
+      "status": "Not Run",
+      "scope": "single-document only",
+      "reason": "No official split or license evidence in this workspace."
+    }
+  ],
+  "runtime": {
+    "python": "3.12.10",
+    "torch_installed": true,
+    "transformers_installed": true,
+    "nvidia_smi": null,
+    "cuda_version": null,
+    "gpu_model": null,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "device": "cpu",
+    "gpu_total_memory_bytes": null,
+    "execution_mode": "CPU-only",
+    "torch_version": "2.15.0+cpu"
+  },
+  "model_status": [
+    {
+      "model": "BART",
+      "checkpoint": "facebook/bart-large-cnn",
+      "revision": "37f520fa929c961707657b28798b30c003dd100b",
+      "provenance": "https://huggingface.co/facebook/bart-large-cnn/tree/37f520fa929c961707657b28798b30c003dd100b",
+      "architecture": "Encoder-decoder",
+      "context_limit": 1024,
+      "status": "Not Run",
+      "loads": false,
+      "parameter_count": null,
+      "task_adaptation": "CNN/DailyMail checkpoint; Multi-News adaptation not verified",
+      "reason": "Checkpoint loading was not requested; availability and parameter count remain Not Run."
+    },
+    {
+      "model": "PEGASUS",
+      "checkpoint": "google/pegasus-xsum",
+      "revision": "8d8ffc158a3bee9fbb03afacdfc347c823c5ec8b",
+      "provenance": "https://huggingface.co/google/pegasus-xsum/tree/8d8ffc158a3bee9fbb03afacdfc347c823c5ec8b",
+      "architecture": "Encoder-decoder",
+      "context_limit": 1024,
+      "status": "Not Run",
+      "loads": false,
+      "parameter_count": null,
+      "task_adaptation": "XSum checkpoint; Multi-News adaptation not verified",
+      "reason": "Checkpoint loading was not requested; availability and parameter count remain Not Run."
+    },
+    {
+      "model": "T5",
+      "checkpoint": "google/flan-t5-base",
+      "revision": "7bcac572ce56db69c1ea7c8af255c5d7c9672fc2",
+      "provenance": "https://huggingface.co/google/flan-t5-base/tree/7bcac572ce56db69c1ea7c8af255c5d7c9672fc2",
+      "architecture": "Text-to-text",
+      "context_limit": 512,
+      "status": "Not Run",
+      "loads": false,
+      "parameter_count": null,
+      "task_adaptation": "Instruction checkpoint; summarization adaptation required",
+      "reason": "Checkpoint loading was not requested; availability and parameter count remain Not Run."
+    },
+    {
+      "model": "LED",
+      "checkpoint": "allenai/led-base-16384",
+      "revision": "38335783885b338d93791936c54bb4be46bebed9",
+      "provenance": "https://huggingface.co/allenai/led-base-16384/tree/38335783885b338d93791936c54bb4be46bebed9",
+      "architecture": "Long-context encoder-decoder",
+      "context_limit": 16384,
+      "status": "Not Run",
+      "loads": false,
+      "parameter_count": null,
+      "task_adaptation": "Long-context checkpoint; Multi-News adaptation not verified",
+      "reason": "Checkpoint loading was not requested; availability and parameter count remain Not Run."
+    },
+    {
+      "model": "PRIMERA",
+      "checkpoint": "allenai/PRIMERA-multinews",
+      "revision": "1b507148874734de104f3a5e98a69f384db616fe",
+      "provenance": "https://huggingface.co/allenai/PRIMERA-multinews/tree/1b507148874734de104f3a5e98a69f384db616fe",
+      "architecture": "Sparse MDS Transformer",
+      "context_limit": 4096,
+      "status": "Not Run",
+      "loads": false,
+      "parameter_count": null,
+      "task_adaptation": "Multi-News MDS checkpoint; benchmark compatibility still requires verification",
+      "reason": "Checkpoint loading was not requested; availability and parameter count remain Not Run."
+    },
+    {
+      "model": "BigBird-Pegasus",
+      "checkpoint": "google/bigbird-pegasus-large-arxiv",
+      "revision": "c5ae494f3d319933617d513f8491c5be87f5d35b",
+      "provenance": "https://huggingface.co/google/bigbird-pegasus-large-arxiv/tree/c5ae494f3d319933617d513f8491c5be87f5d35b",
+      "architecture": "Sparse encoder-decoder",
+      "context_limit": 4096,
+      "status": "Not Run",
+      "loads": false,
+      "parameter_count": null,
+      "task_adaptation": "ArXiv checkpoint; domain adaptation required",
+      "reason": "Checkpoint loading was not requested; availability and parameter count remain Not Run."
+    },
+    {
+      "model": "MARL-MDS",
+      "checkpoint": "No trained checkpoint",
+      "revision": null,
+      "provenance": "No published trained checkpoint",
+      "architecture": "A1 packing + A2 aggregation + A3 generation",
+      "context_limit": 1024,
+      "status": "Not Run",
+      "loads": false,
+      "parameter_count": null,
+      "task_adaptation": "No RL/SFT checkpoint exists",
+      "reason": "No trained MARL-MDS checkpoint exists."
+    }
+  ],
+  "checkpoint_probe_status": "Not Run",
+  "metric_status": {
+    "rouge": {
+      "status": "Not Run",
+      "implementation": "src/evaluation/metrics/rouge_metrics.py",
+      "version": "repository implementation; tokenizer/version not externally pinned"
+    },
+    "bertscore": {
+      "package_installed": true,
+      "status": "Not Run",
+      "reason": "BERTScore encoder inference was not part of this bounded run."
+    },
+    "factuality": {
+      "qafacteval": {
+        "status": "N/A",
+        "available": false,
+        "value": null,
+        "limitation": "No factuality evaluator was installed or validated."
+      },
+      "alignscore": {
+        "status": "N/A",
+        "available": false,
+        "value": null,
+        "limitation": "No factuality evaluator was installed or validated."
+      },
+      "factcc": {
+        "status": "N/A",
+        "available": false,
+        "value": null,
+        "limitation": "No factuality evaluator was installed or validated."
+      },
+      "claim_level_precision": {
+        "status": "N/A",
+        "available": false,
+        "value": null,
+        "limitation": "No factuality evaluator was installed or validated."
+      },
+      "unsupported_claim_rate": {
+        "status": "N/A",
+        "available": false,
+        "value": null,
+        "limitation": "No factuality evaluator was installed or validated."
+      },
+      "contradiction_rate": {
+        "status": "N/A",
+        "available": false,
+        "value": null,
+        "limitation": "No factuality evaluator was installed or validated."
+      }
+    },
+    "unsupported_claim_rate": {
+      "status": "N/A",
+      "available": false,
+      "value": null,
+      "limitation": "No factuality evaluator was installed or validated."
+    },
+    "contradiction_rate": {
+      "status": "N/A",
+      "available": false,
+      "value": null,
+      "limitation": "No factuality evaluator was installed or validated."
+    },
+    "coverage": {
+      "status": "Not Run",
+      "value": null
+    },
+    "redundancy": {
+      "status": "Not Run",
+      "value": null
+    },
+    "diversity": {
+      "status": "Not Run",
+      "value": null
+    },
+    "compression": {
+      "status": "Not Run",
+      "value": null
+    },
+    "latency_throughput_peak_vram": {
+      "status": "Not Run",
+      "reason": "No comparable benchmark batch was executed."
+    },
+    "paired_bootstrap_ci": {
+      "status": "Not Run"
+    },
+    "multiple_comparison_correction": {
+      "status": "Not Run"
+    },
+    "robustness_slices": {
+      "status": "Not Run"
+    },
+    "human_evaluation": {
+      "status": "Not Run"
+    }
+  },
+  "baseline_results": [],
+  "pilot_artifacts": [],
+  "baseline_skip_reasons": [],
+  "ablation_status": [
+    {
+      "id": "A0",
+      "configuration": "Complete MARL-MDS",
+      "status": "Not Run",
+      "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."
+    },
+    {
+      "id": "A1",
+      "configuration": "SFT-only / no RL",
+      "status": "Not Run",
+      "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."
+    },
+    {
+      "id": "A2",
+      "configuration": "Without Hamilton Packing",
+      "status": "Not Run",
+      "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."
+    },
+    {
+      "id": "A3",
+      "configuration": "Without Cross-Document Aggregation",
+      "status": "Not Run",
+      "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."
+    },
+    {
+      "id": "A4",
+      "configuration": "Without generator RL",
+      "status": "Not Run",
+      "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."
+    },
+    {
+      "id": "A5",
+      "configuration": "Without factuality reward",
+      "status": "Not Run",
+      "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."
+    },
+    {
+      "id": "A6",
+      "configuration": "Without coverage reward",
+      "status": "Not Run",
+      "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."
+    },
+    {
+      "id": "A7",
+      "configuration": "Without redundancy penalty",
+      "status": "Not Run",
+      "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."
+    }
+  ],
+  "training_and_evaluation_warning": "No aggregate or sample result was invented. The prepared splits' structural checks do not establish upstream provenance, license, event-cluster semantics, or cluster-gold linkage. Each checkpoint must pass preflight and predictions must be measured."
+}

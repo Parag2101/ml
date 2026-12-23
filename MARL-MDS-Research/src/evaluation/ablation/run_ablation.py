@@ -47,17 +47,18 @@ def main() -> int:
                 missing_predictions.append(ablation_id)
 
     report = {
-        "status": "blocked",
+        "status": "Not Run",
         "experiment_executed": False,
         "reason": (
             "Source provenance and cluster-level gold linkage are unverified; "
-            "no integrated MARL checkpoint or saved predictions exist."
+            "controlled ablation checkpoints and run metadata are unavailable."
         ),
         "configurations": [
             {
                 "id": ablation_id,
                 "name": name,
                 "status": "Not Run",
+                "prediction_analysis_status": "Not Run",
                 "prediction_status": "provided" if (
                     args.predictions_dir and ablation_id not in missing_predictions
                 ) else "Not Run",
@@ -99,27 +100,25 @@ def main() -> int:
                 entry["id"]
                 if entry["id"] in prediction_analysis["models"] else None
             )
-            entry["status"] = (
+            entry["prediction_analysis_status"] = (
                 prediction_analysis["models"][model_name]["status"]
                 if model_name else "Not Run"
             )
-            if not model_name:
-                entry["reason"] = "Could not map saved predictions to the ablation ID."
+            entry["status"] = "Not Run"
+            entry["reason"] = (
+                "Prediction metrics were analyzed, but no controlled ablation "
+                "checkpoint/run manifest verifies this configuration."
+                if model_name else
+                "Could not map saved predictions to the ablation ID."
+            )
     else:
         report["sensitivity_sweeps"]["prediction_manifest_status"] = "Not Run"
-    measured = [
-        entry for entry in report["configurations"]
-        if entry["status"] == "measured"
-    ]
-    report["experiment_executed"] = bool(measured)
-    report["status"] = (
-        "measured" if len(measured) == len(CONFIGURATIONS) else
-        "partial" if measured else "Not Run"
-    )
+    report["experiment_executed"] = False
+    report["status"] = "Not Run"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
-    return 0 if measured else 2
+    return 2
 
 
 if __name__ == "__main__":

@@ -41,7 +41,8 @@ ROUGE or an LLM.
 The evaluation runner accepts `--train`, `--validation`, `--test`, and
 `--manifest` paths so its gate and overlap audit can be reproduced against
 explicit split artifacts. The current report is isolated from the historical
-pilot files under `reports/multinews/roadmap3_audit/`. Regenerate the gate with:
+pilot files under `reports/multinews/roadmap3_audit/`. Regenerate the active
+Roadmap 4 gate with:
 
 ```powershell
 python src/evaluation/run_evaluation.py `
@@ -49,8 +50,8 @@ python src/evaluation/run_evaluation.py `
   --validation data/multinews/validation.jsonl `
   --test data/multinews/test.jsonl `
   --manifest data/multinews/dataset_manifest.json `
-  --output-dir reports/multinews/roadmap3_audit `
-  --tables-dir reports/multinews/roadmap3_audit/tables
+  --output-dir reports/roadmap4 `
+  --tables-dir reports/roadmap4/tables
 ```
 
 This checkout's upstream provenance, license, event-cluster, and cluster-gold
@@ -66,8 +67,10 @@ sizes are reported until model predictions exist.
 ## Ablation and human evaluation
 
 All eight A0-A7 configurations are listed but remain `Not Run`. The ablation
-runner can consume saved per-configuration JSONL or CSV predictions, but it does
-not implement model switches or retraining. Running
+runner can consume saved per-configuration JSONL or CSV predictions and report
+prediction-metric analysis separately. It keeps causal ablation status `Not Run`
+without controlled retraining/checkpoint and run metadata; prediction files
+alone do not prove which ablation was applied. Running
 an ablation that only removes output columns or substitutes a fallback is forbidden.
 Human evaluation protocol and annotation template are in
 `src/evaluation/human_evaluation/`; no human labels or agreement statistics exist.

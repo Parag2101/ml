@@ -8,9 +8,12 @@ builders, audit evidence, and tests.
 > **Honest status:** this is a working prototype, not a trained or publication-ready
 > MDS system. NewsSumm is the roadmap-primary dataset target, but the checked-in
 > workbook does not establish event-cluster membership or cluster-level gold links.
-> Prepared Multi-News is a separate active-checkout candidate: its JSONL structure
-> and exact split overlap are measurable, while upstream provenance, licensing,
-> cluster semantics, and gold linkage remain unverified. MDS training is blocked.
+> Prepared Multi-News is a separate active-checkout candidate. In commit
+> `0f991ff5f0344ff145d9c9fe460e2324c0918549`, the 134-byte train JSONL is a Git LFS
+> pointer whose hydrated local payload is 533,950,494 bytes; see the
+> [archive/checkout reconciliation](data/multinews/archive_checkout_reconciliation_20261223.json).
+> Upstream provenance, licensing, native cluster semantics, and gold linkage remain
+> unverified, so MDS training is blocked.
 
 ## Submission status
 
@@ -19,11 +22,11 @@ builders, audit evidence, and tests.
 | Offline CPU inference | Working; deterministic extractive fallback is available without optional ML packages |
 | Optional pretrained inference | Supported for BART/PEGASUS/T5-compatible encoder-decoder backbones |
 | Three-agent architecture | Modular A1/A2/A3 implementation and A1 -> A2 -> A3 orchestration |
-| Tests | Current full-suite result is in [reports/roadmap3_pytest.xml](reports/roadmap3_pytest.xml); tests do not establish dataset-backed training |
+| Tests | Prior full-suite result is in [reports/roadmap3_pytest.xml](reports/roadmap3_pytest.xml); current Roadmap 4 result is recorded in [reports/15_ROW_RECTIFICATION_LEDGER.md](reports/15_ROW_RECTIFICATION_LEDGER.md) |
 | Audit and evidence pipeline | Working; canonical evidence is under `reports/evidence/pilot/` and `reports/` |
-| Multi-News MDS data | 41,417 train / 5,240 validation / 5,262 test; exact split overlap is zero; source provenance and cluster/gold validity are unverified |
+| Multi-News MDS data | Local hydrated payload: 41,417 / 5,240 / 5,262 rows; archive train entry is an LFS pointer; exact split overlap is zero; source provenance and cluster/gold validity are unverified |
 | SFT/MARL training | Not started; no trained MARL-MDS checkpoint or measured dataset-backed RL result |
-| Baseline evaluation | No full comparative run; one BART example is pilot-only; current gate is [reports/multinews/roadmap3_audit/benchmark_report.json](reports/multinews/roadmap3_audit/benchmark_report.json) |
+| Baseline evaluation | No full comparative run; one BART example is pilot-only; current gate is [reports/roadmap4/benchmark_report.json](reports/roadmap4/benchmark_report.json) |
 
 NewsSumm is the primary target recorded in the roadmap; Multi-News is the
 separately labeled dataset in this checkout. The role and gate configuration is in
@@ -160,7 +163,7 @@ Run the bounded, explicitly synthetic training/PPO smoke checks with:
 ```powershell
 python src/training/smoke_test.py `
   --synthetic-fixture `
-  --output-dir reports/multinews/roadmap3_audit/smoke `
+  --output-dir reports/roadmap4/smoke `
   --seed 13
 ```
 
@@ -168,7 +171,7 @@ The checked-in prepared dataset fails the upstream provenance gate, so the
 reproducible smoke uses a tiny, checksummed synthetic fixture. Its report is
 explicitly `smoke_only_not_benchmark`; it does not train production SFT/MARL or
 support dataset-backed metrics. Current benchmark eligibility is in
-[reports/multinews/roadmap3_audit/benchmark_report.json](reports/multinews/roadmap3_audit/benchmark_report.json).
+[reports/roadmap4/benchmark_report.json](reports/roadmap4/benchmark_report.json).
 
 Do not represent single-document SFT, synthetic PPO, checkpoint smoke tests, or
 extractive fallback output as trained MDS or validated learned MARL.
@@ -202,6 +205,7 @@ Use these files for submission:
 - [reports/roadmap3_pytest.xml](reports/roadmap3_pytest.xml)
 - [reports/evidence/pilot/](reports/evidence/pilot/)
 - [reports/14_ROW_RECTIFICATION_LEDGER.md](reports/14_ROW_RECTIFICATION_LEDGER.md)
+- [reports/15_ROW_RECTIFICATION_LEDGER.md](reports/15_ROW_RECTIFICATION_LEDGER.md)
 - [MARL-MDS_manuscript.pdf](MARL-MDS_manuscript.pdf)
 
 Historical drafts are grouped under [reports/archive/](reports/archive/) and must

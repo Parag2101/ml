@@ -1,0 +1,111 @@
+{
+  "training_started": false,
+  "status": "blocked",
+  "dataset_provenance": {
+    "manifest_path": "data\\multinews\\dataset_manifest.json",
+    "status": "unverified",
+    "verified": false,
+    "blockers": [
+      "Manifest has no checksummed source-file inventory.",
+      "Upstream source files are unavailable.",
+      "Upstream source-file hashes are not verified.",
+      "Upstream dataset provenance is not verified.",
+      "Dataset licensing is not verified for this use.",
+      "Event-cluster structure is not verified.",
+      "Cluster-level gold-summary linkage is not verified.",
+      "One or more declared source files are unavailable.",
+      "Declared source-file checksums do not all match."
+    ],
+    "source": "Hugging Face alexfabbri/multi_news",
+    "provenance": {
+      "status": "unverified",
+      "source_files_available": false,
+      "source_file_hashes_verified": false,
+      "source_provenance_verified": false,
+      "license_verified": false,
+      "cluster_structure_verified": false,
+      "cluster_gold_verified": false,
+      "blockers": [
+        "Upstream Multi-News source files are absent from data/raw and the preparation source directory.",
+        "Prepared JSONL structure and exact split overlap are checkable, but upstream provenance, cluster semantics, and cluster-level gold linkage cannot be independently re-established.",
+        "The license statement has not been independently checked against an authoritative source."
+      ]
+    },
+    "source_files_available": false,
+    "source_file_hashes_match": false
+  },
+  "training_progress": {
+    "epochs_completed": 0,
+    "episodes_completed": 0,
+    "fraction_of_training_completed": 0.0
+  },
+  "execution_environment": {
+    "python_version": "3.12.10",
+    "torch_installed": true,
+    "transformers_installed": true,
+    "nvidia_smi_available": false,
+    "torch_version": "2.15.0+cpu",
+    "cuda_build": null,
+    "cuda_available": false,
+    "gpu_count": 0,
+    "gpu_name": null,
+    "gpu_total_memory_bytes": null,
+    "device": "cpu",
+    "execution_mode": "CPU-only",
+    "gpu_status": "CUDA unavailable; CPU execution selected"
+  },
+  "modes": {
+    "mds": {
+      "train": {
+        "path": "data\\multinews\\train.jsonl",
+        "expected_split": "train",
+        "mode": "mds",
+        "rows_seen": 41417,
+        "usable_rows": 41417,
+        "skip_reasons": {},
+        "sample_failures": []
+      },
+      "validation": {
+        "path": "data\\multinews\\validation.jsonl",
+        "expected_split": "validation",
+        "mode": "mds",
+        "rows_seen": 5240,
+        "usable_rows": 5240,
+        "skip_reasons": {},
+        "sample_failures": []
+      }
+    },
+    "single_document_sft": {
+      "train": {
+        "path": "data\\multinews\\train.jsonl",
+        "expected_split": "train",
+        "mode": "single_document_sft",
+        "rows_seen": 41417,
+        "usable_rows": 41417,
+        "skip_reasons": {},
+        "sample_failures": []
+      },
+      "validation": {
+        "path": "data\\multinews\\validation.jsonl",
+        "expected_split": "validation",
+        "mode": "single_document_sft",
+        "rows_seen": 5240,
+        "usable_rows": 5240,
+        "skip_reasons": {},
+        "sample_failures": []
+      }
+    }
+  },
+  "contamination": {
+    "test_path": "data\\multinews\\test.jsonl",
+    "status": "eligible",
+    "train_test_overlap": 0,
+    "validation_test_overlap": 0,
+    "train_validation_overlap": 0,
+    "train_test_cluster_overlap": 0,
+    "validation_test_cluster_overlap": 0,
+    "train_validation_cluster_overlap": 0,
+    "contamination_detected": false,
+    "sample_train_test_overlaps": []
+  }
+}

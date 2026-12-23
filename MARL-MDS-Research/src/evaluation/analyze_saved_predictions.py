@@ -28,6 +28,7 @@ from evaluation.statistical.significance import (
     holm_bonferroni,
     paired_permutation,
 )
+from training.environment_info import training_environment
 
 
 METRIC_VERSIONS = {
@@ -117,6 +118,7 @@ def analyze(
     if resamples < 100:
         raise ValueError("resamples must be at least 100.")
 
+    runtime = training_environment()
     gate = validate_newsumm_test_gate(test_path, manifest_path)
     split_overlap = contamination(train_path, validation_path, test_path)
     eligible = gate["status"] == "eligible" and not split_overlap["contamination_detected"]
@@ -130,6 +132,8 @@ def analyze(
 
     models: dict[str, dict[str, Any]] = {}
     aligned_scores: dict[str, dict[str, float]] = {}
+    full_test_prediction_ids = set(gold_by_id)
+    test_set_is_comparable = len(full_test_prediction_ids) > 1
     for path in prediction_paths:
         rows = _read_predictions(path)
         model_names = {str(row.get("model", path.stem)) for row in rows.values()}
@@ -187,6 +191,13 @@ def analyze(
             if isinstance(row.get("latency_seconds"), (int, float))
             and row["latency_seconds"] > 0
         ]
+        covers_full_test = set(rows) == full_test_prediction_ids
+        model_status = (
+            "measured"
+            if eligible and covers_full_test and test_set_is_comparable else
+            "pilot-only" if eligible and rows else
+            "Not Run"
+        )
         if eligible and rows:
             metric_names = [name for name in next(iter(per_example.values()))
                             if name != "documents"]
@@ -195,7 +206,12 @@ def analyze(
                 for name in metric_names
             }
             metrics.update({
-                "bertscore": {"status": "Not Run", "value": None},
+                "bertscore": {
+                    "status": "Not Run",
+                    "precision": None,
+                    "recall": None,
+                    "f1": None,
+                },
                 "unsupported_claim_rate": {"status": "N/A", "value": None},
                 "contradiction_rate": {"status": "N/A", "value": None},
                 "nli_factuality": {"status": "N/A", "value": None},
@@ -212,14 +228,25 @@ def analyze(
                 )
             }
             metrics.update({
-                "bertscore": {"status": "Not Run", "value": None},
+                "bertscore": {
+                    "status": "Not Run",
+                    "precision": None,
+                    "recall": None,
+                    "f1": None,
+                },
                 "unsupported_claim_rate": {"status": "N/A", "value": None},
                 "contradiction_rate": {"status": "N/A", "value": None},
                 "nli_factuality": {"status": "N/A", "value": None},
             })
         models[model_name] = {
             "prediction_file": str(path),
-            "status": "measured" if eligible and rows else "Not Run",
+            "status": model_status,
+            "evaluation_scope": (
+                "full_test" if model_status == "measured" else
+                "pilot-only" if model_status == "pilot-only" else
+                "Not Run"
+            ),
+            "covers_full_test_split": covers_full_test,
             "examples": len(rows),
             "metrics": metrics,
             "efficiency": {
@@ -227,14 +254,23 @@ def analyze(
                 "throughput_examples_per_second": (
                     len(latency) / sum(latency) if eligible and latency else None
                 ),
-                "latency_status": "measured" if eligible and latency else "Not Run",
+                "latency_status": (
+                    "measured" if eligible and latency and model_status == "measured"
+                    else "pilot-only" if eligible and latency else "Not Run"
+                ),
+                "parameter_count": None,
+                "parameter_count_status": "Not Run",
                 "peak_gpu_vram_bytes": None,
                 "peak_gpu_vram_status": "N/A",
                 "gpu_hours": None,
                 "gpu_hours_status": "N/A",
             },
             "robustness_slices": {
-                "status": "measured" if eligible else "Not Run",
+                "status": (
+                    "measured" if model_status == "measured" else
+                    "pilot-only" if model_status == "pilot-only" else
+                    "Not Run"
+                ),
                 "by_source_document_count": (
                     {
                         str(count): {
@@ -263,7 +299,10 @@ def analyze(
     comparisons = []
     comparison_p_values = []
     model_names = sorted(models)
-    if eligible and len(model_names) > 1:
+    all_models_cover_test = all(
+        models[name]["covers_full_test_split"] for name in model_names
+    )
+    if eligible and len(model_names) > 1 and all_models_cover_test and test_set_is_comparable:
         reference_model = model_names[0]
         for model_name in model_names[1:]:
             common_ids = sorted(
@@ -308,22 +347,43 @@ def analyze(
             "reason": (
                 "The provenance/split gate blocks statistical evaluation."
                 if not eligible else
+                "Full identical test-split predictions from every model are required for paired inference."
+                if len(model_names) > 1 and (not all_models_cover_test or not test_set_is_comparable) else
                 "At least two model prediction files are required."
             ),
         }]
 
+    any_predictions = any(model["examples"] for model in models.values())
+    any_full_test_model = any(
+        model["status"] == "measured" for model in models.values()
+    )
     report = {
-        "status": "measured" if eligible and any(
-            model["examples"] for model in models.values()
-        ) else "Not Run",
+        "status": (
+            "measured" if eligible and any_full_test_model else
+            "pilot-only" if eligible and any_predictions else
+            "Not Run"
+        ),
+        "evaluation_scope": (
+            "full_test" if eligible and any_full_test_model else
+            "pilot-only" if eligible and any_predictions else
+            "Not Run"
+        ),
         "dataset_gate": gate,
         "contamination": split_overlap,
         "comparison_gate": "eligible" if eligible else "blocked",
+        "execution_environment": runtime,
+        "metric_execution": {
+            "device": "CPU",
+            "implementation": "repository-native Python metric functions",
+            "inference_device": runtime["device"],
+            "inference_execution_mode": runtime["execution_mode"],
+        },
         "models": models,
         "paired_comparisons": comparisons,
         "metric_versions": _metric_version_metadata(),
         "human_evaluation": {
             "status": "Not Run",
+            "agreement_status": "Not Run",
             "template": "src/evaluation/human_evaluation/annotation_protocol.md",
         },
         "limitations": [

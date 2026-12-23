@@ -69,3 +69,29 @@ def test_non_mds_mode_does_not_require_cluster_flags(tmp_path):
     result = inspect_dataset_provenance(manifest_path, require_clusters=False)
 
     assert result["verified"] is True
+
+
+def test_mds_gate_requires_explicit_event_and_gold_verification(tmp_path):
+    source = tmp_path / "source.txt"
+    source.write_text("source fixture", encoding="utf-8")
+    manifest_path = tmp_path / "dataset_manifest.json"
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
+    manifest = _manifest(source, digest)
+    manifest["provenance"]["cluster_gold_verified"] = False
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    result = inspect_dataset_provenance(manifest_path, require_clusters=True)
+
+    assert result["verified"] is False
+    assert "Cluster-level gold-summary linkage is not verified." in result["blockers"]
+
+
+def test_checked_in_multinews_manifest_remains_provenance_blocked():
+    manifest_path = Path(__file__).parents[1] / "data" / "multinews" / "dataset_manifest.json"
+
+    result = inspect_dataset_provenance(manifest_path, require_clusters=True)
+
+    assert result["verified"] is False
+    assert result["status"] == "unverified"
+    assert any("Upstream source files are unavailable." in blocker
+               for blocker in result["blockers"])

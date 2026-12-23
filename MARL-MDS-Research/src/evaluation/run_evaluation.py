@@ -1,4 +1,4 @@
-"""Start or reproduce the benchmark gate and emit only measured/blocked artifacts."""
+"""Run the evaluation gate and emit measured, pilot-only, or Not Run artifacts."""
 from __future__ import annotations
 
 import argparse
@@ -125,7 +125,7 @@ def evaluate_local_baseline(spec, test_path: Path, output_dir: Path,
         "model": spec.model_id,
         "checkpoint": spec.checkpoint,
         "revision": spec.hub_revision,
-        "status": "measured" if pairs else "failed",
+        "status": "pilot-only" if pairs else "failed",
         "attempted": attempted,
         "processed": len(pairs),
         "failed": failed,
@@ -208,27 +208,37 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
         else "completed"
     )
     pilot_prediction = output_dir / "predictions" / "bart.jsonl"
+    report_status = "pilot-only" if results_measured else "Not Run"
     report = {
-        "status": "partial" if results_measured else "blocked",
+        "status": report_status,
+        "gate_status": gate["status"],
         "experiment_executed": results_measured,
-        "benchmark_executed": results_measured,
+        "benchmark_executed": False,
         "results_measured": results_measured,
-        "evaluation_scope": "bounded smoke" if measured else "not run",
+        "evaluation_scope": "pilot-only" if measured else "Not Run",
         "full_test_evaluation": False,
+        "dataset_scope": {
+            "active_checkout_dataset": "Multi-News",
+            "active_checkout_scope_flag": (
+                "active_checkout_prepared_multinews_not_upstream_verified"
+            ),
+            "roadmap_primary_dataset": "NewsSumm",
+            "roadmap_primary_scope_flag": "roadmap_primary_native_mds_candidate",
+        },
         "gate": gate,
         "dataset_characteristics": dataset,
         "contamination": contamination_report,
         "supported_datasets": [
             {"dataset": str(gate["dataset"]), "status": gate["status"], "reason": gate["reason"]},
-            {"dataset": "CNN/DailyMail", "status": "not_accessed", "reason": "No official split or license evidence in this workspace."},
-            {"dataset": "Newsroom", "status": "not_accessed", "reason": "No official split or license evidence in this workspace."},
+            {"dataset": "CNN/DailyMail", "status": "Not Run", "scope": "single-document only", "reason": "No official split or license evidence in this workspace."},
+            {"dataset": "Newsroom", "status": "Not Run", "scope": "single-document only", "reason": "No official split or license evidence in this workspace."},
         ],
         "runtime": runtime,
         "model_status": model_status,
         "checkpoint_probe_status": checkpoint_probe_status,
         "metric_status": {
             "rouge": {
-                "status": "measured" if results_measured else "Not Run",
+                "status": "pilot-only" if results_measured else "Not Run",
                 "implementation": "src/evaluation/metrics/rouge_metrics.py",
                 "version": "repository implementation; tokenizer/version not externally pinned",
             },
@@ -238,14 +248,14 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
                 "reason": "BERTScore encoder inference was not part of this bounded run.",
             },
             "factuality": factuality_status(),
-            "unsupported_claim_rate": {"status": "Not Run", "value": None},
-            "contradiction_rate": {"status": "Not Run", "value": None},
+            "unsupported_claim_rate": factuality_status()["unsupported_claim_rate"],
+            "contradiction_rate": factuality_status()["contradiction_rate"],
             "coverage": {"status": "Not Run", "value": None},
             "redundancy": {"status": "Not Run", "value": None},
             "diversity": {"status": "Not Run", "value": None},
             "compression": {"status": "Not Run", "value": None},
             "latency_throughput_peak_vram": {
-                "status": "Not Run",
+                "status": "pilot-only" if results_measured else "Not Run",
                 "reason": "No comparable benchmark batch was executed.",
             },
             "paired_bootstrap_ci": {"status": "Not Run"},
@@ -272,11 +282,11 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
                 "model": item["model"],
                 "reason": item.get("reason"),
             }
-            for item in measured if item["status"] != "measured"
+            for item in measured if item["status"] in {"failed", "Not Run"}
         ],
         "ablation_status": [
             {"id": ablation_id, "configuration": label, "status": "Not Run",
-             "reason": "No verified MDS training data, integrated MARL checkpoint, or saved predictions."}
+             "reason": "No controlled ablation checkpoint/run manifest verifies this configuration."}
             for ablation_id, label in ABLATIONS
         ],
         "training_and_evaluation_warning": (
@@ -292,12 +302,12 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
     lines = [
         "# Benchmark evaluation report",
         "",
-        f"**Status:** {'partial' if results_measured else 'blocked'}",
+        f"**Status:** {report_status}",
         "",
         "## Execution decision",
         "",
         (
-            "A bounded smoke benchmark ran; this is not a full-test result."
+            "A bounded one-example pilot ran; this is not a benchmark or full-test result."
             if results_measured else
             "No benchmark predictions were measured because:"
         ),
@@ -315,7 +325,7 @@ def write_blocked_report(output_dir: Path, gate: dict[str, Any],
         f"`{runtime['gpu_model'] or 'unavailable'}`.",
         f"- Contamination detected: `{contamination_report['contamination_detected']}`.",
         "",
-        "## Measured baseline results",
+        "## Baseline output status",
         "",
         "| Model | Status | N | ROUGE-1 F1 | ROUGE-2 F1 | ROUGE-L F1 | Truncated inputs |",
         "|---|---|---:|---:|---:|---:|---:|",

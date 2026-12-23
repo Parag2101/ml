@@ -1,6 +1,7 @@
 roadmap_primary:
   id: newsumm_zenodo_17670865
   name: NewsSumm
+  scope_flag: roadmap_primary_native_mds_candidate
   role: primary_research_target
   task: native_multi_document_summarization
   language: Indian English
@@ -17,6 +18,7 @@ roadmap_primary:
 active_checkout:
   id: multinews_prepared_checkout
   name: Multi-News
+  scope_flag: active_checkout_prepared_multinews_not_upstream_verified
   role: prepared_checkout_candidate
   task: multi_document_candidate
   source_manifest: data/multinews/dataset_manifest.json
@@ -34,6 +36,7 @@ active_checkout:
   blocker: >
     Upstream source files and authoritative license evidence are absent;
     do not treat row-level cluster flags as independent source verification.
+  archive_reconciliation_manifest: data/multinews/archive_checkout_reconciliation_20261223.json
 
 optional_checks:
   cnn_dailymail:

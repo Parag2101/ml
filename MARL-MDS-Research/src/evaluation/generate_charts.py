@@ -13,21 +13,24 @@ def main() -> int:
     args = parser.parse_args()
     if args.results is None or not args.results.is_file():
         report = {
-            "status": "blocked",
+            "status": "Not Run",
+            "gate_status": "blocked",
             "charts_generated": 0,
-            "reason": "No measured result file exists; no illustrative charts were generated.",
+            "reason": "No measured result file exists; no empirical charts were generated.",
         }
     else:
         payload = json.loads(args.results.read_text(encoding="utf-8"))
         if payload.get("results_measured") is not True:
             report = {
-                "status": "blocked",
+                "status": "Not Run",
+                "gate_status": "blocked",
                 "charts_generated": 0,
                 "reason": "Measured-result flag is false; no charts were generated.",
             }
         else:
             report = {
-                "status": "unimplemented",
+                "status": "Not Run",
+                "gate_status": "unimplemented",
                 "charts_generated": 0,
                 "reason": "Chart implementation requires the final measured schema.",
             }
